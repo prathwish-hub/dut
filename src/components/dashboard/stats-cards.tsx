@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -11,25 +12,21 @@ export function StatsCards() {
     {
       title: 'Total Submissions',
       value: '1,284',
-      change: '+12.5%',
       icon: <BookOpen className="h-4 w-4 text-muted-foreground" />,
     },
     {
       title: 'Approved Theses',
       value: '972',
-      change: '+8.2%',
       icon: <CheckCircle className="h-4 w-4 text-muted-foreground" />,
     },
     {
       title: 'Avg. Plagiarism',
       value: '11.4%',
-      change: '-1.1%',
       icon: <Percent className="h-4 w-4 text-muted-foreground" />,
     },
     {
       title: 'Research Progress Index',
       value: '8.2/10',
-      change: '+0.5',
       icon: <ArrowUpRight className="h-4 w-4 text-muted-foreground" />,
     },
   ];
@@ -44,7 +41,7 @@ export function StatsCards() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stat.value}</div>
-            <p className="text-xs text-muted-foreground">{stat.change} from last month</p>
+            <p className="text-xs text-muted-foreground">from last month</p>
           </CardContent>
         </Card>
       ))}
