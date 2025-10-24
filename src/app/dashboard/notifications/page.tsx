@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { notifications as allNotifications } from '@/lib/data';
 import type { Notification } from '@/lib/types';
 import {
@@ -32,6 +32,11 @@ const iconMap: { [key: string]: React.ElementType } = {
 export default function NotificationsPage() {
   const [notifications, setNotifications] =
     useState<Notification[]>(allNotifications);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const toggleReadStatus = (id: string) => {
     setNotifications(
@@ -93,9 +98,9 @@ export default function NotificationsPage() {
                       {notification.description}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDistanceToNow(new Date(notification.timestamp), {
+                      {isClient ? formatDistanceToNow(new Date(notification.timestamp), {
                         addSuffix: true,
-                      })}
+                      }) : new Date(notification.timestamp).toLocaleDateString()}
                     </p>
                   </div>
                   <Button
