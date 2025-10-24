@@ -1,0 +1,128 @@
+import type { Thesis, Activity, User } from '@/lib/types';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { FileText, User as UserIcon, Calendar, Percent } from 'lucide-react';
+import { ActivityFeed } from './activity-feed';
+import { AiActionButtons } from './ai-action-buttons';
+
+interface ThesisDetailViewProps {
+  thesis: Thesis;
+  activity: Activity[];
+  currentUser: User;
+}
+
+export default function ThesisDetailView({ thesis, activity, currentUser }: ThesisDetailViewProps) {
+  const getBadgeVariant = (status: string) => {
+    switch (status) {
+      case 'Approved':
+        return 'default';
+      case 'Rejected':
+        return 'destructive';
+      default:
+        return 'secondary';
+    }
+  };
+
+  return (
+    <div className="grid gap-6 md:grid-cols-3">
+      <div className="md:col-span-2 space-y-6">
+        <Card>
+          <CardHeader>
+            <div className='flex justify-between items-start'>
+                <div>
+                    <Badge variant={getBadgeVariant(thesis.status)} className="mb-2">
+                    {thesis.status}
+                    </Badge>
+                    <CardTitle className="text-2xl">{thesis.title}</CardTitle>
+                    <CardDescription>
+                    by {thesis.scholar.name}, {thesis.department}
+                    </CardDescription>
+                </div>
+                <AiActionButtons thesis={thesis} currentUser={currentUser} />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">{thesis.abstract}</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Metadata</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div className="flex items-start gap-3">
+              <FileText className="h-5 w-5 text-muted-foreground mt-1" />
+              <div>
+                <p className="text-sm font-medium">Milestone</p>
+                <p className="text-sm text-muted-foreground">{thesis.milestone}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <UserIcon className="h-5 w-5 text-muted-foreground mt-1" />
+              <div>
+                <p className="text-sm font-medium">Guide</p>
+                <p className="text-sm text-muted-foreground">{thesis.guide.name}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Calendar className="h-5 w-5 text-muted-foreground mt-1" />
+              <div>
+                <p className="text-sm font-medium">Submission Date</p>
+                <p className="text-sm text-muted-foreground">{thesis.submissionDate}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Percent className="h-5 w-5 text-muted-foreground mt-1" />
+              <div>
+                <p className="text-sm font-medium">Plagiarism Score</p>
+                <p className="text-sm text-muted-foreground">{thesis.plagiarismScore}%</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Examiners</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-4">
+              <li className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium">Dr. Alok Mehta</p>
+                  <p className="text-sm text-muted-foreground">Internal Examiner</p>
+                </div>
+                <Badge variant="outline">Consent Awaited</Badge>
+              </li>
+              <li className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium">Dr. Sunita Rao</p>
+                  <p className="text-sm text-muted-foreground">External Examiner</p>
+                </div>
+                <Badge variant="default">Accepted</Badge>
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Activity Log</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ActivityFeed activities={activity} />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
