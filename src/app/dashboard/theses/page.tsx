@@ -37,17 +37,49 @@ const statusOptions: ThesisStatus[] = [
   'With Registrar',
   'With VC',
   'Submitted',
+  'Examiners Assigned',
+  'Evaluation Pending'
+];
+
+const departmentOptions = [
+    'all',
+    'Kannada',
+    'English',
+    'Economics',
+    'History',
+    'Political Science',
+    'Sociology',
+    'Urdu',
+    'Criminology and Forensic Science',
+    'Psychology',
+    'Journalism and Mass Communication',
+    'Yoga Science',
+    'Biochemistry',
+    'Biotechnology',
+    'Botany',
+    'Chemistry',
+    'Computer Science',
+    'Environmental Science',
+    'Food Technology',
+    'Mathematics',
+    'Microbiology',
+    'Physics',
+    'Statistics',
+    'Zoology',
+    'Commerce',
+    'Management Studies',
+    'Education',
+    'Physical Education',
+    'Applied Art',
+    'Painting',
+    'Sculpture',
+    'Animation and Multimedia',
 ];
 
 export default function ThesesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-
-  const departments = useMemo(() => {
-    const allDepartments = theses.map((thesis) => thesis.department);
-    return ['all', ...Array.from(new Set(allDepartments))];
-  }, []);
 
   const filteredTheses = useMemo(() => {
     return theses.filter((thesis) => {
@@ -110,7 +142,7 @@ export default function ThesesPage() {
                 <SelectValue placeholder="Filter by department" />
               </SelectTrigger>
               <SelectContent>
-                {departments.map((dept) => (
+                {departmentOptions.map((dept) => (
                   <SelectItem key={dept} value={dept}>
                     {dept === 'all' ? 'All Departments' : dept}
                   </SelectItem>
