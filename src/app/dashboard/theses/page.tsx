@@ -215,7 +215,7 @@ export default function ThesesPage() {
               {filteredAndSortedTheses.map((thesis) => (
                 <TableRow key={thesis.id} className="cursor-pointer hover:bg-muted/50">
                   <TableCell>
-                    <Link href={`/dashboard/theses/${thesis.id}`} className="font-medium text-primary hover:underline">
+                    <Link href={`/dashboard/theses/${thesis.id}`} className="font-medium text-blue-800 dark:text-blue-400 hover:underline">
                       {thesis.scholar.name}
                     </Link>
                   </TableCell>

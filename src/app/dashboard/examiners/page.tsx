@@ -119,7 +119,7 @@ export default function ExaminersPage() {
                   </Link>
                 </CardTitle>
                 <CardDescription>
-                  {thesis.scholar.name} - {thesis.department}
+                  <span className="text-blue-800 dark:text-blue-400">{thesis.scholar.name}</span> - {thesis.department}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -170,7 +170,7 @@ export default function ExaminersPage() {
                  <Link href={`/dashboard/theses/${thesis.id}`} className="font-semibold hover:underline text-primary">
                     {thesis.title}
                   </Link>
-                  <p className="text-sm text-muted-foreground">{thesis.scholar.name}</p>
+                  <p className="text-sm text-blue-800 dark:text-blue-400">{thesis.scholar.name}</p>
                </div>
                <div className="md:col-span-2 grid sm:grid-cols-2 gap-4">
                   <div className="flex items-center gap-2">

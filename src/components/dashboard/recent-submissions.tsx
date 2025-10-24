@@ -48,7 +48,7 @@ export function RecentSubmissions({ theses = allTheses }: RecentSubmissionsProps
               <Link href={`/dashboard/theses/${thesis.id}`} className="text-sm font-medium leading-none hover:underline text-primary">
                 {thesis.title}
               </Link>
-              <p className="text-sm text-muted-foreground">{thesis.scholar.name}</p>
+              <p className="text-sm text-blue-800 dark:text-blue-400">{thesis.scholar.name}</p>
             </div>
             <div className="ml-auto">
               <Badge variant={getBadgeVariant(thesis.status)}>{thesis.status}</Badge>

@@ -120,7 +120,7 @@ export default function MilestonesPage() {
                     {milestone.theses.map(thesis => (
                       <TableRow key={thesis.id}>
                         <TableCell>
-                           <Link href={`/dashboard/theses/${thesis.id}`} className="font-medium text-primary hover:underline">
+                           <Link href={`/dashboard/theses/${thesis.id}`} className="font-medium text-blue-800 dark:text-blue-400 hover:underline">
                             {thesis.scholar.name}
                           </Link>
                         </TableCell>

@@ -60,7 +60,7 @@ export default function ThesisDetailView({ thesis, activity }: ThesisDetailViewP
                     </Badge>
                     <CardTitle className="text-2xl">{thesis.title}</CardTitle>
                     <CardDescription>
-                    by {thesis.scholar.name}, {thesis.department}
+                    by <span className="font-semibold text-blue-800 dark:text-blue-400">{thesis.scholar.name}</span>, {thesis.department}
                     </CardDescription>
                 </div>
                 {currentUser ? (
