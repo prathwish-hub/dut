@@ -1,17 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import type { User, Thesis, Activity } from '@/lib/types';
 import { users, theses as allTheses, activityLog } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { FileUp, Clock, BookOpen, Users, CheckCircle } from 'lucide-react';
+import { FileUp, Clock, BookOpen, Users, CheckCircle, XCircle, Hourglass, BarChart } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ActivityFeed } from '@/components/dashboard/activity-feed';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RecentSubmissions } from '@/components/dashboard/recent-submissions';
+import { OverviewChart } from '@/components/dashboard/overview-chart';
 
 export default function DashboardPage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -42,6 +43,19 @@ export default function DashboardPage() {
       }
     }
   }, []);
+
+  const vcStats = useMemo(() => {
+    if (!currentUser || currentUser.role !== 'VC') return null;
+
+    const totalScholars = new Set(allTheses.map(t => t.scholar.name)).size;
+    const totalTheses = allTheses.length;
+    const approvedTheses = allTheses.filter(t => t.status === 'Approved').length;
+    const rejectedTheses = allTheses.filter(t => t.status === 'Rejected').length;
+    const underReview = allTheses.filter(t => !['Approved', 'Rejected'].includes(t.status)).length;
+    
+    return { totalScholars, totalTheses, approvedTheses, rejectedTheses, underReview };
+  }, [currentUser]);
+
 
   const getBadgeVariant = (status: string) => {
     switch (status) {
@@ -198,20 +212,88 @@ export default function DashboardPage() {
     )
   }
 
-  // Default dashboard for other roles (VC, Registrar)
+  if (currentUser.role === 'VC') {
+    return (
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">VC Dashboard</h1>
+          <p className="text-muted-foreground">University-wide thesis submission overview.</p>
+        </div>
+        {vcStats && (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Theses</CardTitle>
+                        <BookOpen className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{vcStats.totalTheses}</div>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Scholars</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{vcStats.totalScholars}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Approved</CardTitle>
+                        <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{vcStats.approvedTheses}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Rejected</CardTitle>
+                        <XCircle className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{vcStats.rejectedTheses}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Under Review</CardTitle>
+                        <Hourglass className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{vcStats.underReview}</div>
+                    </CardContent>
+                </Card>
+            </div>
+        )}
+        <div className="grid gap-8 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <OverviewChart />
+          </div>
+          <div>
+            <RecentSubmissions />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Default dashboard for other roles (e.g., Registrar)
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Welcome to the Thesis Tracker Dashboard</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            Select a menu item from the sidebar to view specific content.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <OverviewChart />
+        </div>
+        <div>
+          <RecentSubmissions />
+        </div>
+      </div>
     </div>
   );
 }
+
+    
