@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { FileUp, Loader2 } from 'lucide-react';
-import { departmentOptions, users } from '@/lib/data';
+import { departmentData, users } from '@/lib/data';
 
 export default function SubmitThesisPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,6 +44,7 @@ export default function SubmitThesisPage() {
   };
 
   const guideUsers = users.filter(user => user.role === 'Guide');
+  const departmentOptions = departmentData.map(d => d.name);
 
   return (
     <div className="space-y-6">
@@ -74,7 +75,7 @@ export default function SubmitThesisPage() {
                             <SelectValue placeholder="Select your department" />
                         </SelectTrigger>
                         <SelectContent>
-                            {departmentOptions.filter(d => d !== 'all').map((dept) => (
+                            {departmentOptions.map((dept) => (
                             <SelectItem key={dept} value={dept}>
                                 {dept}
                             </SelectItem>

@@ -147,6 +147,8 @@ export const departmentData = [
   { name: 'Animation', total: 28, discipline: 'Fine Arts' },
 ];
 
+export const departmentOptions = departmentData.map(d => d.name);
+
 export const notifications: Notification[] = [
   {
     id: 'notif-1',
