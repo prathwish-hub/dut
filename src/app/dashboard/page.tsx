@@ -6,7 +6,7 @@ import { users, theses as allTheses, activityLog } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { FileUp, Clock, BookOpen, Users, CheckCircle, XCircle, Hourglass, BarChart } from 'lucide-react';
+import { FileUp, Clock, BookOpen, Users, CheckCircle, XCircle, Hourglass, BarChart, GraduationCap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ActivityFeed } from '@/components/dashboard/activity-feed';
 import { Separator } from '@/components/ui/separator';
@@ -44,16 +44,17 @@ export default function DashboardPage() {
     }
   }, []);
 
-  const vcStats = useMemo(() => {
-    if (!currentUser || currentUser.role !== 'VC') return null;
+  const universityStats = useMemo(() => {
+    if (!currentUser || (currentUser.role !== 'VC' && currentUser.role !== 'Registrar')) return null;
 
     const totalScholars = new Set(allTheses.map(t => t.scholar.name)).size;
     const totalTheses = allTheses.length;
     const approvedTheses = allTheses.filter(t => t.status === 'Approved').length;
     const rejectedTheses = allTheses.filter(t => t.status === 'Rejected').length;
     const underReview = allTheses.filter(t => !['Approved', 'Rejected'].includes(t.status)).length;
+    const totalGuides = users.filter(u => u.role === 'Guide').length;
     
-    return { totalScholars, totalTheses, approvedTheses, rejectedTheses, underReview };
+    return { totalScholars, totalTheses, approvedTheses, rejectedTheses, underReview, totalGuides };
   }, [currentUser]);
 
 
@@ -212,22 +213,22 @@ export default function DashboardPage() {
     )
   }
 
-  if (currentUser.role === 'VC') {
+  if (currentUser.role === 'VC' || currentUser.role === 'Registrar') {
     return (
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">VC Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{currentUser.role} Dashboard</h1>
           <p className="text-muted-foreground">University-wide thesis submission overview.</p>
         </div>
-        {vcStats && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        {universityStats && (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Theses</CardTitle>
                         <BookOpen className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{vcStats.totalTheses}</div>
+                        <div className="text-2xl font-bold">{universityStats.totalTheses}</div>
                     </CardContent>
                 </Card>
                  <Card>
@@ -236,7 +237,16 @@ export default function DashboardPage() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{vcStats.totalScholars}</div>
+                        <div className="text-2xl font-bold">{universityStats.totalScholars}</div>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Guides</CardTitle>
+                        <GraduationCap className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{universityStats.totalGuides}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -245,7 +255,7 @@ export default function DashboardPage() {
                         <CheckCircle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{vcStats.approvedTheses}</div>
+                        <div className="text-2xl font-bold">{universityStats.approvedTheses}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -254,7 +264,7 @@ export default function DashboardPage() {
                         <XCircle className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{vcStats.rejectedTheses}</div>
+                        <div className="text-2xl font-bold">{universityStats.rejectedTheses}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -263,7 +273,7 @@ export default function DashboardPage() {
                         <Hourglass className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{vcStats.underReview}</div>
+                        <div className="text-2xl font-bold">{universityStats.underReview}</div>
                     </CardContent>
                 </Card>
             </div>
@@ -280,11 +290,12 @@ export default function DashboardPage() {
     );
   }
 
-  // Default dashboard for other roles (e.g., Registrar)
+  // Fallback for any other roles or if current user is not set
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-      <div className="grid gap-8 lg:grid-cols-3">
+      <p className="text-muted-foreground">Welcome to the Thesis Tracking System.</p>
+       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <OverviewChart />
         </div>
@@ -295,5 +306,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
