@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -11,13 +12,7 @@ import {
   CardTitle,
   CardFooter
 } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
@@ -36,12 +31,12 @@ export default function ExaminersPage() {
     );
   }, [theses]);
 
-  const handleAssignmentChange = (thesisId: string, examinerType: 'internal' | 'external', examinerId: string) => {
+  const handleAssignmentChange = (thesisId: string, examinerType: 'internal' | 'external', examinerName: string) => {
     setAssignments(prev => ({
       ...prev,
       [thesisId]: {
         ...prev[thesisId],
-        [examinerType]: examinerId,
+        [examinerType]: examinerName,
       }
     }));
   };
@@ -52,7 +47,7 @@ export default function ExaminersPage() {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please select both an internal and an external examiner.',
+        description: 'Please enter names for both an internal and an external examiner.',
       });
       return;
     }
@@ -69,13 +64,23 @@ export default function ExaminersPage() {
     setTheses(prevTheses => 
       prevTheses.map(thesis => {
         if (thesis.id === thesisId) {
-          const internalExaminer = examiners.find(ex => ex.id === assignment.internal);
-          const externalExaminer = examiners.find(ex => ex.id === assignment.external);
           return {
             ...thesis,
             status: 'Examiners Assigned',
-            internalExaminer,
-            externalExaminer,
+            internalExaminer: { 
+                id: `int-ex-${thesisId}`, 
+                name: assignment.internal!, 
+                role: 'Internal Examiner', 
+                department: thesis.department,
+                avatarUrl: `https://picsum.photos/seed/${assignment.internal}/40/40`
+            },
+            externalExaminer: {
+                id: `ext-ex-${thesisId}`, 
+                name: assignment.external!, 
+                role: 'External Examiner', 
+                department: thesis.department,
+                avatarUrl: `https://picsum.photos/seed/${assignment.external}/40/40`
+            },
           };
         }
         return thesis;
@@ -87,10 +92,6 @@ export default function ExaminersPage() {
       description: `Examiners have been successfully assigned for thesis "${theses.find(t => t.id === thesisId)?.title}".`,
     });
   };
-
-  const getAvailableExaminers = (thesisDepartment: string, type: 'Internal Examiner' | 'External Examiner'): Examiner[] => {
-    return examiners.filter(ex => ex.department === thesisDepartment && ex.role === type);
-  }
 
   const assignedTheses = useMemo(() => {
     return theses.filter(
@@ -124,29 +125,17 @@ export default function ExaminersPage() {
               <CardContent className="space-y-4">
                 <div className="grid gap-2">
                     <label className="text-sm font-medium">Internal Examiner</label>
-                    <Select onValueChange={(value) => handleAssignmentChange(thesis.id, 'internal', value)}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select Internal Examiner" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {getAvailableExaminers(thesis.department, 'Internal Examiner').map(examiner => (
-                                <SelectItem key={examiner.id} value={examiner.id}>{examiner.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <Input 
+                        placeholder="Enter Internal Examiner Name" 
+                        onChange={(e) => handleAssignmentChange(thesis.id, 'internal', e.target.value)}
+                    />
                 </div>
                  <div className="grid gap-2">
                     <label className="text-sm font-medium">External Examiner</label>
-                    <Select onValueChange={(value) => handleAssignmentChange(thesis.id, 'external', value)}>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select External Examiner" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {getAvailableExaminers(thesis.department, 'External Examiner').map(examiner => (
-                                <SelectItem key={examiner.id} value={examiner.id}>{examiner.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <Input 
+                        placeholder="Enter External Examiner Name"
+                        onChange={(e) => handleAssignmentChange(thesis.id, 'external', e.target.value)}
+                    />
                 </div>
               </CardContent>
                <CardFooter>
