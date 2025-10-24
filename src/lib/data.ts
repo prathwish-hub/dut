@@ -3,7 +3,7 @@ import type { Thesis, User, Activity, Examiner, Notification } from '@/lib/types
 export const users: User[] = [
   { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40' },
   { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user2/40/40' },
-  { id: 'user-3', name: 'Mr. Rajesh Kumar', role: 'Registrar', avatarUrl: 'https://picsum.photos/seed/user3/40/40' },
+  { id: 'user-3', name: 'Mr. Rajesh Kumar', role: 'Registrar', avatarUrl: 'https://picsum.photos/seed/user3/40/40', email: 'registrar@davangere.edu' },
   { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40' },
 ];
 

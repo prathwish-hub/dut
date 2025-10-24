@@ -39,6 +39,7 @@ export type User = {
   name: string;
   role: 'Scholar' | 'Guide' | 'Registrar' | 'VC';
   avatarUrl: string;
+  email?: string;
 };
 
 export type Activity = {

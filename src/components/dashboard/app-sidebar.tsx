@@ -3,7 +3,6 @@ import {
     SidebarHeader,
     SidebarContent,
     SidebarFooter,
-    SidebarGroup,
     SidebarMenu,
     SidebarMenuItem,
     SidebarMenuButton,
@@ -13,8 +12,14 @@ import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart } from 'l
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
+import { users } from '@/lib/data';
 
 export function AppSidebar() {
+  // In a real app, you'd get the current user from an auth context.
+  // Here, we'll cycle through the users array for demonstration.
+  // Let's assume the registrar is the user for now.
+  const currentUser = users[2]; 
+
   return (
     <>
       <SidebarHeader className="p-4">
@@ -83,12 +88,14 @@ export function AppSidebar() {
         <SidebarSeparator />
         <div className="p-4 flex items-center gap-3">
             <Avatar className="h-9 w-9">
-                <AvatarImage src="https://picsum.photos/seed/user2/40/40" alt="Dr. Priya Singh" />
-                <AvatarFallback>PS</AvatarFallback>
+                <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
+                <AvatarFallback>
+                    {currentUser.name.split(' ').map((n) => n[0]).join('')}
+                </AvatarFallback>
             </Avatar>
             <div>
-                <p className="font-semibold text-sm text-sidebar-foreground">Dr. Priya Singh</p>
-                <p className="text-xs text-sidebar-foreground/70">Guide</p>
+                <p className="font-semibold text-sm text-sidebar-foreground">{currentUser.name}</p>
+                <p className="text-xs text-sidebar-foreground/70">{currentUser.role}</p>
             </div>
         </div>
       </SidebarFooter>
