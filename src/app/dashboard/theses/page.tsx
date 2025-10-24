@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { theses } from '@/lib/data';
-import type { ThesisStatus } from '@/lib/types';
+import { theses as allTheses } from '@/lib/data';
+import type { Thesis, ThesisStatus } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -27,8 +27,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Search } from 'lucide-react';
+import { ArrowUpDown, Search } from 'lucide-react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 const statusOptions: ThesisStatus[] = [
   'Approved',
@@ -42,47 +43,21 @@ const statusOptions: ThesisStatus[] = [
 ];
 
 const departmentOptions = [
-    'all',
-    'Kannada',
-    'English',
-    'Economics',
-    'History',
-    'Political Science',
-    'Sociology',
-    'Urdu',
-    'Criminology and Forensic Science',
-    'Psychology',
-    'Journalism and Mass Communication',
-    'Yoga Science',
-    'Biochemistry',
-    'Biotechnology',
-    'Botany',
-    'Chemistry',
-    'Computer Science',
-    'Environmental Science',
-    'Food Technology',
-    'Mathematics',
-    'Microbiology',
-    'Physics',
-    'Statistics',
-    'Zoology',
-    'Commerce',
-    'Management Studies',
-    'Education',
-    'Physical Education',
-    'Applied Art',
-    'Painting',
-    'Sculpture',
-    'Animation and Multimedia',
+    'all', 'Kannada', 'English', 'Economics', 'History', 'Political Science', 'Sociology', 'Urdu', 'Criminology and Forensic Science', 'Psychology', 'Journalism and Mass Communication', 'Yoga Science', 'Biochemistry', 'Biotechnology', 'Botany', 'Chemistry', 'Computer Science', 'Environmental Science', 'Food Technology', 'Mathematics', 'Microbiology', 'Physics', 'Statistics', 'Zoology', 'Commerce', 'Management Studies', 'Education', 'Physical Education', 'Applied Art', 'Painting', 'Sculpture', 'Animation and Multimedia'
 ];
 
+type SortKey = 'scholar.name' | 'submissionDate' | 'plagiarismScore';
+
 export default function ThesesPage() {
+  const [theses] = useState<Thesis[]>(allTheses);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
+  const [sortKey, setSortKey] = useState<SortKey>('submissionDate');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  const filteredTheses = useMemo(() => {
-    return theses.filter((thesis) => {
+  const filteredAndSortedTheses = useMemo(() => {
+    let filtered = theses.filter((thesis) => {
       const searchMatch =
         thesis.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         thesis.scholar.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -91,7 +66,41 @@ export default function ThesesPage() {
         departmentFilter === 'all' || thesis.department === departmentFilter;
       return searchMatch && statusMatch && departmentMatch;
     });
-  }, [searchTerm, statusFilter, departmentFilter]);
+
+    filtered.sort((a, b) => {
+      let valA, valB;
+
+      if (sortKey === 'scholar.name') {
+        valA = a.scholar.name;
+        valB = b.scholar.name;
+      } else if (sortKey === 'submissionDate') {
+        valA = new Date(a.submissionDate);
+        valB = new Date(b.submissionDate);
+      } else { // plagiarismScore
+        valA = a.plagiarismScore;
+        valB = b.plagiarismScore;
+      }
+
+      if (valA < valB) {
+        return sortDirection === 'asc' ? -1 : 1;
+      }
+      if (valA > valB) {
+        return sortDirection === 'asc' ? 1 : -1;
+      }
+      return 0;
+    });
+
+    return filtered;
+  }, [theses, searchTerm, statusFilter, departmentFilter, sortKey, sortDirection]);
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortKey(key);
+      setSortDirection('asc');
+    }
+  };
 
   const getBadgeVariant = (status: string) => {
     switch (status) {
@@ -104,6 +113,18 @@ export default function ThesesPage() {
     }
   };
 
+  const getSortIcon = (key: SortKey) => {
+    if (sortKey !== key) {
+      return <ArrowUpDown className="ml-2 h-4 w-4 opacity-50" />;
+    }
+    return sortDirection === 'asc' ? (
+      <ArrowUpDown className="ml-2 h-4 w-4" />
+    ) : (
+      <ArrowUpDown className="ml-2 h-4 w-4" />
+    );
+  };
+
+
   return (
     <div className="space-y-6">
       <Card>
@@ -114,8 +135,8 @@ export default function ThesesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="relative sm:col-span-1">
+          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+            <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search by title or scholar..."
@@ -142,9 +163,10 @@ export default function ThesesPage() {
                 <SelectValue placeholder="Filter by department" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="all">All Departments</SelectItem>
                 {departmentOptions.map((dept) => (
                   <SelectItem key={dept} value={dept}>
-                    {dept === 'all' ? 'All Departments' : dept}
+                    {dept}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -153,16 +175,31 @@ export default function ThesesPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Scholar</TableHead>
+                <TableHead>
+                  <Button variant="ghost" onClick={() => handleSort('scholar.name')}>
+                    Scholar
+                    {getSortIcon('scholar.name')}
+                  </Button>
+                </TableHead>
                 <TableHead>Title</TableHead>
                 <TableHead>Department</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Plagiarism</TableHead>
-                <TableHead>Submitted On</TableHead>
+                <TableHead>
+                   <Button variant="ghost" onClick={() => handleSort('plagiarismScore')}>
+                    Plagiarism
+                    {getSortIcon('plagiarismScore')}
+                  </Button>
+                </TableHead>
+                <TableHead>
+                   <Button variant="ghost" onClick={() => handleSort('submissionDate')}>
+                    Submitted On
+                    {getSortIcon('submissionDate')}
+                  </Button>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredTheses.map((thesis) => (
+              {filteredAndSortedTheses.map((thesis) => (
                 <TableRow key={thesis.id} className="cursor-pointer hover:bg-muted/50">
                   <TableCell>
                     <Link href={`/dashboard/theses/${thesis.id}`} className="font-medium text-primary hover:underline">
@@ -181,7 +218,7 @@ export default function ThesesPage() {
                     </Badge>
                   </TableCell>
                   <TableCell>{thesis.plagiarismScore}%</TableCell>
-                  <TableCell>{thesis.submissionDate}</TableCell>
+                  <TableCell>{new Date(thesis.submissionDate).toLocaleDateString()}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
