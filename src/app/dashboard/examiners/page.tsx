@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { User, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -27,6 +27,8 @@ import Link from 'next/link';
 export default function ExaminersPage() {
   const [theses, setTheses] = useState<Thesis[]>(allTheses);
   const [assignments, setAssignments] = useState<Record<string, { internal?: string; external?: string }>>({});
+
+  const { toast } = useToast();
 
   const thesesNeedingAssignment = useMemo(() => {
     return theses.filter(

@@ -12,12 +12,12 @@ export const examiners: Examiner[] = [
   { id: 'ex-2', name: 'Dr. Sunita Rao', role: 'External Examiner', department: 'Computer Science', avatarUrl: 'https://picsum.photos/seed/ex2/40/40' },
   { id: 'ex-3', name: 'Dr. Vijay Sharma', role: 'Internal Examiner', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex3/40/40' },
   { id: 'ex-4', name: 'Dr. Meera Iyer', role: 'External Examiner', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex4/40/40' },
-  { id: 'ex-5', name: 'Dr. Rohan Desai', role: 'Internal Examiner', department: 'English Literature', avatarUrl: 'https://picsum.photos/seed/ex5/40/40' },
-  { id: 'ex-6', name: 'Dr. Kavita Menon', role: 'External Examiner', department: 'English Literature', avatarUrl: 'https://picsum.photos/seed/ex6/40/40' },
+  { id: 'ex-5', name: 'Dr. Rohan Desai', role: 'Internal Examiner', department: 'English', avatarUrl: 'https://picsum.photos/seed/ex5/40/40' },
+  { id: 'ex-6', name: 'Dr. Kavita Menon', role: 'External Examiner', department: 'English', avatarUrl: 'https://picsum.photos/seed/ex6/40/40' },
   { id: 'ex-7', name: 'Dr. Sameer Joshi', role: 'Internal Examiner', department: 'Economics', avatarUrl: 'https://picsum.photos/seed/ex7/40/40' },
   { id: 'ex-8', name: 'Dr. Neha Reddy', role: 'External Examiner', department: 'Economics', avatarUrl: 'https://picsum.photos/seed/ex8/40/40' },
-  { id: 'ex-9', name: 'Dr. Arjun Bakshi', role: 'Internal Examiner', department: 'Electrical Engineering', avatarUrl: 'https://picsum.photos/seed/ex9/40/40' },
-  { id: 'ex-10', name: 'Dr. Sneha Pillai', role: 'External Examiner', department: 'Electrical Engineering', avatarUrl: 'https://picsum.photos/seed/ex10/40/40' },
+  { id: 'ex-9', name: 'Dr. Arjun Bakshi', role: 'Internal Examiner', department: 'Management Studies', avatarUrl: 'https://picsum.photos/seed/ex9/40/40' },
+  { id: 'ex-10', name: 'Dr. Sneha Pillai', role: 'External Examiner', department: 'Management Studies', avatarUrl: 'https://picsum.photos/seed/ex10/40/40' },
 ];
 
 export const theses: Thesis[] = [
@@ -49,7 +49,7 @@ export const theses: Thesis[] = [
     id: 'thesis-003',
     title: 'Post-Colonial Narratives in Modern Indian Literature',
     scholar: { name: 'Chetan Reddy', avatarUrl: 'https://picsum.photos/seed/scholar3/40/40' },
-    department: 'English Literature',
+    department: 'English',
     status: 'Examiners Assigned',
     submissionDate: '2023-09-15',
     plagiarismScore: 5,
@@ -75,7 +75,7 @@ export const theses: Thesis[] = [
     id: 'thesis-005',
     title: 'Renewable Energy Integration in Smart Grids',
     scholar: { name: 'Eshan Jain', avatarUrl: 'https://picsum.photos/seed/scholar5/40/40' },
-    department: 'Electrical Engineering',
+    department: 'Management Studies',
     status: 'With Registrar',
     submissionDate: '2023-10-20',
     plagiarismScore: 10,
@@ -108,12 +108,12 @@ export const activityLog: Activity[] = [
 ];
 
 export const departmentData = [
-  { name: 'Comp Sci', total: 45, color: 'hsl(var(--chart-1))' },
+  { name: 'Computer Sci', total: 45, color: 'hsl(var(--chart-1))' },
   { name: 'Biotech', total: 32, color: 'hsl(var(--chart-2))' },
   { name: 'English', total: 28, color: 'hsl(var(--chart-3))' },
   { name: 'Economics', total: 38, color: 'hsl(var(--chart-4))' },
-  { name: 'Elec Eng', total: 41, color: 'hsl(var(--chart-5))' },
-  { name: 'Mech Eng', total: 55, color: 'hsl(var(--chart-1))' },
+  { name: 'Management', total: 41, color: 'hsl(var(--chart-5))' },
+  { name: 'Physics', total: 55, color: 'hsl(var(--chart-1))' },
   { name: 'Chemistry', total: 25, color: 'hsl(var(--chart-2))' },
 ];
 
