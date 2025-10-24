@@ -14,8 +14,8 @@ body {
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 20% 98%;
+    --primary: 45 93.4% 47.5%; /* Updated to match sidebar */
+    --primary-foreground: 45 93.4% 10.5%; /* Updated to match sidebar */
     --secondary: 220 14.3% 95.9%;
     --secondary-foreground: 220.9 39.3% 11%;
     --muted: 220 14.3% 95.9%;
@@ -26,7 +26,7 @@ body {
     --destructive-foreground: 210 20% 98%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 221.2 83.2% 53.3%;
+    --ring: 45 93% 47%; /* Updated to match sidebar */
     --radius: 0.5rem;
 
     --chart-1: 221 83% 53%;
@@ -52,8 +52,8 @@ body {
     --card-foreground: 210 20% 98%;
     --popover: 224 71.4% 4.1%;
     --popover-foreground: 210 20% 98%;
-    --primary: 210 20% 98%;
-    --primary-foreground: 220.9 39.3% 11%;
+    --primary: 45 93.4% 47.5%; /* Updated to match sidebar */
+    --primary-foreground: 45 93.4% 10.5%; /* Updated to match sidebar */
     --secondary: 220 13% 18%;
     --secondary-foreground: 210 20% 98%;
     --muted: 220 13% 18%;
@@ -64,7 +64,7 @@ body {
     --destructive-foreground: 0 85.7% 97.3%;
     --border: 220 13% 18%;
     --input: 220 13% 18%;
-    --ring: 221.2 83.2% 53.3%;
+    --ring: 45 93% 47%; /* Updated to match sidebar */
     
     --chart-1: 221 83% 53%;
     --chart-2: 166 71% 40%;
