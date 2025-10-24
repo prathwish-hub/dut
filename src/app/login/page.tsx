@@ -23,6 +23,7 @@ import {
 import { users } from '@/lib/data';
 import { GraduationCap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import ClientOnly from '@/components/client-only';
 
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState('');
@@ -53,57 +54,59 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="items-center text-center">
-          <GraduationCap className="mb-2 h-10 w-10 text-primary" />
-          <CardTitle className="text-2xl">DU-TTES Login</CardTitle>
-          <CardDescription>
-            Davangere University Thesis Tracking System
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="role">Select Your Role</Label>
-            <Select value={selectedRole} onValueChange={setSelectedRole}>
-              <SelectTrigger id="role">
-                <SelectValue placeholder="Select a role..." />
-              </SelectTrigger>
-              <SelectContent>
-                {users.map((user) => (
-                  <SelectItem key={user.id} value={user.role}>
-                    {user.role}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="login-id">Login ID</Label>
-            <Input
-              id="login-id"
-              placeholder="Enter your Login ID"
-              value={loginId}
-              onChange={(e) => setLoginId(e.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button className="w-full" onClick={handleLogin}>
-            Login
-          </Button>
-        </CardFooter>
-      </Card>
-    </div>
+    <ClientOnly>
+      <div className="flex min-h-screen items-center justify-center bg-muted/30">
+        <Card className="w-full max-w-sm">
+          <CardHeader className="items-center text-center">
+            <GraduationCap className="mb-2 h-10 w-10 text-primary" />
+            <CardTitle className="text-2xl">DU-TTES Login</CardTitle>
+            <CardDescription>
+              Davangere University Thesis Tracking System
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="role">Select Your Role</Label>
+              <Select value={selectedRole} onValueChange={setSelectedRole}>
+                <SelectTrigger id="role">
+                  <SelectValue placeholder="Select a role..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {users.map((user) => (
+                    <SelectItem key={user.id} value={user.role}>
+                      {user.role}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="login-id">Login ID</Label>
+              <Input
+                id="login-id"
+                placeholder="Enter your Login ID"
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button className="w-full" onClick={handleLogin}>
+              Login
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    </ClientOnly>
   );
 }
