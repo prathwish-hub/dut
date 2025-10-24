@@ -44,6 +44,9 @@ export default function ThesisDetailView({ thesis, activity }: ThesisDetailViewP
         return 'secondary';
     }
   };
+  
+  const canPerformActions = currentUser && (currentUser.role === 'Guide' || currentUser.role === 'VC' || currentUser.role === 'Registrar');
+
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
@@ -61,7 +64,9 @@ export default function ThesisDetailView({ thesis, activity }: ThesisDetailViewP
                     </CardDescription>
                 </div>
                 {currentUser ? (
-                  <AiActionButtons thesis={thesis} currentUser={currentUser} />
+                  <>
+                  {canPerformActions && <AiActionButtons thesis={thesis} currentUser={currentUser} />}
+                  </>
                 ) : (
                   <div className="flex gap-2">
                     <Skeleton className="h-9 w-24" />
@@ -98,7 +103,7 @@ export default function ThesisDetailView({ thesis, activity }: ThesisDetailViewP
               <Calendar className="h-5 w-5 text-muted-foreground mt-1" />
               <div>
                 <p className="text-sm font-medium">Submission Date</p>
-                <p className="text-sm text-muted-foreground">{thesis.submissionDate}</p>
+                <p className="text-sm text-muted-foreground">{new Date(thesis.submissionDate).toLocaleDateString()}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
