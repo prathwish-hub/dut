@@ -11,9 +11,9 @@ export function ThemeToggle() {
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
-    setMounted(true);
     const isDark = document.documentElement.classList.contains('dark');
     setTheme(isDark ? 'dark' : 'light');
+    setMounted(true);
   }, []);
 
   const toggleTheme = () => {
@@ -29,6 +29,7 @@ export function ThemeToggle() {
   };
 
   if (!mounted) {
+    // Render a placeholder or nothing on the server and initial client render
     return <Skeleton className="h-9 w-9 rounded-full" />;
   }
 
