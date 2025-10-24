@@ -92,11 +92,11 @@ export default function ThesisDetailView({ thesis, activity, currentUser }: Thes
           <CardFooter className="flex-col items-start gap-2">
               <Separator />
               <div className="flex gap-2 pt-4">
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => alert('Downloading Thesis Report...')}>
                   <Download className="mr-2 h-4 w-4" />
                   View Report
                 </Button>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => alert('Downloading Plagiarism Report...')}>
                   <Download className="mr-2 h-4 w-4" />
                   View Plagiarism Report
                 </Button>
@@ -114,17 +114,17 @@ export default function ThesisDetailView({ thesis, activity, currentUser }: Thes
             <ul className="space-y-4">
               <li className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium">Dr. Alok Mehta</p>
+                  <p className="font-medium">{thesis.internalExaminer?.name || 'Not Assigned'}</p>
                   <p className="text-sm text-muted-foreground">Internal Examiner</p>
                 </div>
-                <Badge variant="outline">Consent Awaited</Badge>
+                {thesis.internalExaminer && <Badge variant="default">Assigned</Badge>}
               </li>
               <li className="flex items-center justify-between">
                 <div>
-                  <p className="font-medium">Dr. Sunita Rao</p>
+                  <p className="font-medium">{thesis.externalExaminer?.name || 'Not Assigned'}</p>
                   <p className="text-sm text-muted-foreground">External Examiner</p>
                 </div>
-                <Badge variant="default">Accepted</Badge>
+                {thesis.externalExaminer && <Badge variant="default">Assigned</Badge>}
               </li>
             </ul>
           </CardContent>

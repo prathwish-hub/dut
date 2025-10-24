@@ -4,7 +4,17 @@ export type ThesisStatus =
   | 'With Registrar'
   | 'With VC'
   | 'Approved'
-  | 'Rejected';
+  | 'Rejected'
+  | 'Examiners Assigned'
+  | 'Evaluation Pending';
+
+export type Examiner = {
+  id: string;
+  name: string;
+  role: 'Internal Examiner' | 'External Examiner';
+  department: string;
+  avatarUrl: string;
+};
 
 export type Thesis = {
   id: string;
@@ -20,6 +30,8 @@ export type Thesis = {
   guide: User;
   abstract: string;
   milestone: 'Proposal' | 'Synopsis' | 'Final' | 'Viva';
+  internalExaminer?: Examiner;
+  externalExaminer?: Examiner;
 };
 
 export type User = {

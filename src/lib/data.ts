@@ -1,4 +1,4 @@
-import type { Thesis, User, Activity } from '@/lib/types';
+import type { Thesis, User, Activity, Examiner } from '@/lib/types';
 
 export const users: User[] = [
   { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40' },
@@ -7,13 +7,26 @@ export const users: User[] = [
   { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40' },
 ];
 
+export const examiners: Examiner[] = [
+  { id: 'ex-1', name: 'Dr. Alok Mehta', role: 'Internal Examiner', department: 'Computer Science', avatarUrl: 'https://picsum.photos/seed/ex1/40/40' },
+  { id: 'ex-2', name: 'Dr. Sunita Rao', role: 'External Examiner', department: 'Computer Science', avatarUrl: 'https://picsum.photos/seed/ex2/40/40' },
+  { id: 'ex-3', name: 'Dr. Vijay Sharma', role: 'Internal Examiner', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex3/40/40' },
+  { id: 'ex-4', name: 'Dr. Meera Iyer', role: 'External Examiner', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex4/40/40' },
+  { id: 'ex-5', name: 'Dr. Rohan Desai', role: 'Internal Examiner', department: 'English Literature', avatarUrl: 'https://picsum.photos/seed/ex5/40/40' },
+  { id: 'ex-6', name: 'Dr. Kavita Menon', role: 'External Examiner', department: 'English Literature', avatarUrl: 'https://picsum.photos/seed/ex6/40/40' },
+  { id: 'ex-7', name: 'Dr. Sameer Joshi', role: 'Internal Examiner', department: 'Economics', avatarUrl: 'https://picsum.photos/seed/ex7/40/40' },
+  { id: 'ex-8', name: 'Dr. Neha Reddy', role: 'External Examiner', department: 'Economics', avatarUrl: 'https://picsum.photos/seed/ex8/40/40' },
+  { id: 'ex-9', name: 'Dr. Arjun Bakshi', role: 'Internal Examiner', department: 'Electrical Engineering', avatarUrl: 'https://picsum.photos/seed/ex9/40/40' },
+  { id: 'ex-10', name: 'Dr. Sneha Pillai', role: 'External Examiner', department: 'Electrical Engineering', avatarUrl: 'https://picsum.photos/seed/ex10/40/40' },
+];
+
 export const theses: Thesis[] = [
   {
     id: 'thesis-001',
     title: 'Advanced AI in Agricultural Drone Technology',
     scholar: { name: 'Aarav Sharma', avatarUrl: 'https://picsum.photos/seed/scholar1/40/40' },
     department: 'Computer Science',
-    status: 'With Guide',
+    status: 'With Registrar',
     submissionDate: '2023-10-26',
     plagiarismScore: 12,
     guide: users[1],
@@ -37,12 +50,14 @@ export const theses: Thesis[] = [
     title: 'Post-Colonial Narratives in Modern Indian Literature',
     scholar: { name: 'Chetan Reddy', avatarUrl: 'https://picsum.photos/seed/scholar3/40/40' },
     department: 'English Literature',
-    status: 'Approved',
+    status: 'Examiners Assigned',
     submissionDate: '2023-09-15',
     plagiarismScore: 5,
     guide: users[1],
     abstract: 'A critical analysis of post-colonial themes and narrative structures in the works of prominent modern Indian authors, examining the evolution of national identity.',
     milestone: 'Viva',
+    internalExaminer: examiners[4],
+    externalExaminer: examiners[5],
   },
   {
     id: 'thesis-004',
@@ -61,12 +76,26 @@ export const theses: Thesis[] = [
     title: 'Renewable Energy Integration in Smart Grids',
     scholar: { name: 'Eshan Jain', avatarUrl: 'https://picsum.photos/seed/scholar5/40/40' },
     department: 'Electrical Engineering',
-    status: 'With VC',
+    status: 'With Registrar',
     submissionDate: '2023-10-20',
     plagiarismScore: 10,
     guide: users[1],
     abstract: 'This research focuses on the challenges and solutions for integrating large-scale renewable energy sources into existing smart grid infrastructures.',
     milestone: 'Final',
+  },
+  {
+    id: 'thesis-006',
+    title: 'Quantum Computing Models for Financial Derivatives',
+    scholar: { name: 'Faria Khan', avatarUrl: 'https://picsum.photos/seed/scholar6/40/40' },
+    department: 'Computer Science',
+    status: 'Approved',
+    submissionDate: '2023-08-11',
+    plagiarismScore: 7,
+    guide: users[1],
+    abstract: 'An exploration of quantum computing models for pricing complex financial derivatives, comparing performance against classical Monte Carlo methods.',
+    milestone: 'Viva',
+    internalExaminer: examiners[0],
+    externalExaminer: examiners[1],
   },
 ];
 
