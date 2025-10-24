@@ -1,11 +1,21 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
 import type { Activity } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
 
 export function ActivityFeed({ activities }: { activities: Activity[] }) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <ul className="space-y-6">
-      {activities.map((activity, index) => (
+      {activities.map((activity) => (
         <li key={activity.id} className="flex gap-4">
           <Avatar className="h-8 w-8">
             <AvatarImage src={activity.user.avatarUrl} />
@@ -25,7 +35,7 @@ export function ActivityFeed({ activities }: { activities: Activity[] }) {
               <p className="text-xs text-muted-foreground bg-muted p-2 rounded-md">{activity.details}</p>
             )}
             <p className="text-xs text-muted-foreground">
-              {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
+              {isClient ? formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true }) : new Date(activity.timestamp).toLocaleDateString()}
             </p>
           </div>
         </li>
