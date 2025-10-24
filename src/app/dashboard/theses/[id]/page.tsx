@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 export default function ThesisDetailPage({ params }: { params: { id: string } }) {
   const thesis = theses.find((t) => t.id === params.id);
-  
+
   if (!thesis) {
     notFound();
   }
