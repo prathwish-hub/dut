@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,12 +12,35 @@ import {
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { users } from '@/lib/data';
+import { useEffect, useState } from 'react';
+import type { User as UserType } from '@/lib/types';
+import { Skeleton } from '../ui/skeleton';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export function UserNav() {
-  // In a real app, you'd get the current user from an auth context.
-  // Here, we'll cycle through the users array for demonstration.
-  // Let's assume the registrar is the user for now.
-  const currentUser = users[2];
+  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    // We are now getting the user from local storage on the client side
+    const storedUser = localStorage.getItem('currentUser');
+    if (storedUser) {
+      setCurrentUser(JSON.parse(storedUser));
+    } else {
+      // If no user, maybe redirect to login
+      router.push('/login');
+    }
+  }, [router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('currentUser');
+    router.push('/login');
+  };
+  
+  if (!currentUser) {
+    return <Skeleton className="h-9 w-9 rounded-full" />;
+  }
 
   return (
     <DropdownMenu>
@@ -38,10 +64,14 @@ export function UserNav() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>Profile</DropdownMenuItem>
-        <DropdownMenuItem>Settings</DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/dashboard/settings">Profile</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/dashboard/settings">Settings</Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>Log out</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

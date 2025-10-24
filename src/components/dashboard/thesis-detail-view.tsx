@@ -1,3 +1,6 @@
+
+'use client';
+
 import type { Thesis, Activity, User } from '@/lib/types';
 import {
   Card,
@@ -13,14 +16,24 @@ import { FileText, User as UserIcon, Calendar, Percent, Download } from 'lucide-
 import { ActivityFeed } from './activity-feed';
 import { AiActionButtons } from './ai-action-buttons';
 import { Button } from '../ui/button';
+import { useEffect, useState } from 'react';
+import { Skeleton } from '../ui/skeleton';
 
 interface ThesisDetailViewProps {
   thesis: Thesis;
   activity: Activity[];
-  currentUser: User;
 }
 
-export default function ThesisDetailView({ thesis, activity, currentUser }: ThesisDetailViewProps) {
+export default function ThesisDetailView({ thesis, activity }: ThesisDetailViewProps) {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+   useEffect(() => {
+    const storedUser = localStorage.getItem('currentUser');
+    if (storedUser) {
+      setCurrentUser(JSON.parse(storedUser));
+    }
+  }, []);
+
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case 'Approved':
@@ -47,7 +60,14 @@ export default function ThesisDetailView({ thesis, activity, currentUser }: Thes
                     by {thesis.scholar.name}, {thesis.department}
                     </CardDescription>
                 </div>
-                <AiActionButtons thesis={thesis} currentUser={currentUser} />
+                {currentUser ? (
+                  <AiActionButtons thesis={thesis} currentUser={currentUser} />
+                ) : (
+                  <div className="flex gap-2">
+                    <Skeleton className="h-9 w-24" />
+                    <Skeleton className="h-9 w-24" />
+                  </div>
+                )}
             </div>
           </CardHeader>
           <CardContent>

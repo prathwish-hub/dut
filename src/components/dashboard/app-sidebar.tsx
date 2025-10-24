@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
     SidebarHeader,
     SidebarContent,
@@ -13,12 +15,23 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
 import { users } from '@/lib/data';
+import { useEffect, useState } from 'react';
+import type { User as UserType } from '@/lib/types';
+import { Skeleton } from '../ui/skeleton';
 
 export function AppSidebar() {
-  // In a real app, you'd get the current user from an auth context.
-  // Here, we'll cycle through the users array for demonstration.
-  // Let's assume the registrar is the user for now.
-  const currentUser = users[2]; 
+  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
+
+  useEffect(() => {
+    // We are now getting the user from local storage on the client side
+    const storedUser = localStorage.getItem('currentUser');
+    if (storedUser) {
+      setCurrentUser(JSON.parse(storedUser));
+    } else {
+      // Fallback to the first user if nothing is in local storage
+      setCurrentUser(users[0]);
+    }
+  }, []);
 
   return (
     <>
@@ -86,18 +99,28 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarSeparator />
-        <div className="p-4 flex items-center gap-3">
-            <Avatar className="h-9 w-9">
-                <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
-                <AvatarFallback>
-                    {currentUser.name.split(' ').map((n) => n[0]).join('')}
-                </AvatarFallback>
-            </Avatar>
-            <div>
-                <p className="font-semibold text-sm text-sidebar-foreground">{currentUser.name}</p>
-                <p className="text-xs text-sidebar-foreground/70">{currentUser.role}</p>
+        {currentUser ? (
+            <div className="p-4 flex items-center gap-3">
+                <Avatar className="h-9 w-9">
+                    <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
+                    <AvatarFallback>
+                        {currentUser.name.split(' ').map((n) => n[0]).join('')}
+                    </AvatarFallback>
+                </Avatar>
+                <div>
+                    <p className="font-semibold text-sm text-sidebar-foreground">{currentUser.name}</p>
+                    <p className="text-xs text-sidebar-foreground/70">{currentUser.role}</p>
+                </div>
             </div>
-        </div>
+        ) : (
+             <div className="p-4 flex items-center gap-3">
+                <Skeleton className="h-9 w-9 rounded-full" />
+                <div className="space-y-1">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-3 w-16" />
+                </div>
+            </div>
+        )}
       </SidebarFooter>
     </>
   );

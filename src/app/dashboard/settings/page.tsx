@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef, ChangeEvent } from 'react';
+import { useState, useRef, ChangeEvent, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -22,11 +22,24 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeToggle } from '@/components/dashboard/theme-toggle';
 import { useToast } from '@/hooks/use-toast';
+import type { User } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SettingsPage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [avatarUrl, setAvatarUrl] = useState('https://picsum.photos/seed/user2/128/128');
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState('');
+  
+  useEffect(() => {
+    const storedUser = localStorage.getItem('currentUser');
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setCurrentUser(user);
+      setAvatarUrl(user.avatarUrl);
+    }
+  }, []);
+
 
   const handleSaveChanges = () => {
     toast({
@@ -57,6 +70,19 @@ export default function SettingsPage() {
     }
   };
 
+  if (!currentUser) {
+    return (
+        <div className="space-y-6">
+            <Skeleton className="h-10 w-48" />
+            <Skeleton className="h-6 w-72" />
+            <div className="space-y-6">
+                <Skeleton className="h-10 w-72" />
+                <Skeleton className="h-[400px] w-full" />
+            </div>
+        </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -85,24 +111,24 @@ export default function SettingsPage() {
                 <Avatar className="h-20 w-20">
                   <AvatarImage
                     src={avatarUrl}
-                    alt="Dr. Priya Singh"
+                    alt={currentUser.name}
                   />
-                  <AvatarFallback>PS</AvatarFallback>
+                  <AvatarFallback>{currentUser.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                 </Avatar>
                 <Input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                 <Button variant="outline" onClick={handlePhotoChangeClick}>Change photo</Button>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" defaultValue="Dr. Priya Singh" />
+                <Input id="name" defaultValue={currentUser.name} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" defaultValue="priya.singh@davangere.edu" disabled />
+                <Input id="email" defaultValue={currentUser.email} disabled />
               </div>
                <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>
-                <Input id="role" defaultValue="Guide" disabled />
+                <Input id="role" defaultValue={currentUser.role} disabled />
               </div>
             </CardContent>
             <CardFooter>

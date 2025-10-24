@@ -12,9 +12,5 @@ export default function ThesisDetailPage({ params }: { params: { id: string } })
     notFound();
   }
 
-  // For demonstration, assuming a single current user.
-  // In a real app, this would come from an auth session.
-  const currentUser = users[1]; // Let's assume the user is a Guide
-
-  return <ThesisDetailView thesis={thesis} activity={activityLog} currentUser={currentUser} />;
+  return <ThesisDetailView thesis={thesis} activity={activityLog} />;
 }
