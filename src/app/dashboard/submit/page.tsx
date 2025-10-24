@@ -116,6 +116,12 @@ export default function SubmitThesisPage() {
               <Input id="thesis-file" type="file" accept=".pdf" required />
               <p className="text-xs text-muted-foreground">Max file size: 10MB.</p>
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="plagiarism-report-file">Upload Plagiarism Report (PDF)</Label>
+              <Input id="plagiarism-report-file" type="file" accept=".pdf" required />
+              <p className="text-xs text-muted-foreground">Please upload the official plagiarism check report.</p>
+            </div>
           </CardContent>
           <CardFooter>
             <Button type="submit" disabled={isSubmitting}>
