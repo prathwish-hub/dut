@@ -1,4 +1,5 @@
-import { theses } from '@/lib/data';
+import { theses as allTheses } from '@/lib/data';
+import type { Thesis } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Card,
@@ -12,7 +13,11 @@ import Link from 'next/link';
 import { Button } from '../ui/button';
 import { ArrowRight } from 'lucide-react';
 
-export function RecentSubmissions() {
+interface RecentSubmissionsProps {
+    theses?: Thesis[];
+}
+
+export function RecentSubmissions({ theses = allTheses }: RecentSubmissionsProps) {
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case 'Approved':
@@ -24,6 +29,8 @@ export function RecentSubmissions() {
     }
   };
 
+  const recentTheses = theses.sort((a, b) => new Date(b.submissionDate).getTime() - new Date(a.submissionDate).getTime()).slice(0, 4);
+
   return (
     <Card>
       <CardHeader>
@@ -31,7 +38,7 @@ export function RecentSubmissions() {
         <CardDescription>The latest theses submitted for review.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {theses.slice(0, 4).map((thesis) => (
+        {recentTheses.map((thesis) => (
           <div key={thesis.id} className="flex items-center gap-4">
             <Avatar className="hidden h-9 w-9 sm:flex">
               <AvatarImage src={thesis.scholar.avatarUrl} alt="Avatar" />

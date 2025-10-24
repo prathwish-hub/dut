@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { theses as allTheses } from '@/lib/data';
-import type { Thesis, ThesisStatus } from '@/lib/types';
+import type { Thesis, ThesisStatus, User } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -50,14 +50,28 @@ type SortKey = 'scholar.name' | 'submissionDate' | 'plagiarismScore';
 
 export default function ThesesPage() {
   const [theses] = useState<Thesis[]>(allTheses);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('All Departments');
   const [sortKey, setSortKey] = useState<SortKey>('submissionDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
+  useEffect(() => {
+    const storedUser = localStorage.getItem('currentUser');
+    if (storedUser) {
+      setCurrentUser(JSON.parse(storedUser));
+    }
+  }, []);
+
   const filteredAndSortedTheses = useMemo(() => {
-    let filtered = theses.filter((thesis) => {
+    let filtered = theses;
+
+    if (currentUser?.role === 'Guide') {
+        filtered = theses.filter(thesis => thesis.guide.id === currentUser.id);
+    }
+    
+    filtered = filtered.filter((thesis) => {
       const searchMatch =
         thesis.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         thesis.scholar.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -91,7 +105,7 @@ export default function ThesesPage() {
     });
 
     return filtered;
-  }, [theses, searchTerm, statusFilter, departmentFilter, sortKey, sortDirection]);
+  }, [theses, searchTerm, statusFilter, departmentFilter, sortKey, sortDirection, currentUser]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -131,7 +145,7 @@ export default function ThesesPage() {
         <CardHeader>
           <CardTitle>Thesis Submissions</CardTitle>
           <CardDescription>
-            Browse and manage all thesis submissions.
+            {currentUser?.role === 'Guide' ? 'Browse and manage submissions from your scholars.' : 'Browse and manage all thesis submissions.'}
           </CardDescription>
         </CardHeader>
         <CardContent>

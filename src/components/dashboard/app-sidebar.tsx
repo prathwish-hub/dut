@@ -9,7 +9,7 @@ import {
     SidebarMenuButton,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart, FileUp } from 'lucide-react';
+import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart, FileUp, Users, Milestone } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
@@ -29,6 +29,7 @@ export function AppSidebar() {
   }, []);
 
   const isScholar = currentUser?.role === 'Scholar';
+  const isGuide = currentUser?.role === 'Guide';
 
   return (
     <>
@@ -63,7 +64,36 @@ export function AppSidebar() {
             </SidebarMenuItem>
           )}
 
-          {!isScholar && (
+          {isGuide && (
+            <>
+               <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/theses">
+                        <BookCopy />
+                        <span>Theses</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/my-scholars">
+                        <Users />
+                        <span>My Scholars</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/milestones">
+                        <Milestone />
+                        <span>Milestones</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </>
+          )}
+
+          {!isScholar && !isGuide && (
             <>
               <SidebarMenuItem>
                  <SidebarMenuButton asChild>

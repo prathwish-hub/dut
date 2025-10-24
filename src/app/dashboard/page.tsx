@@ -6,32 +6,39 @@ import { users, theses as allTheses, activityLog } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { FileUp, Clock } from 'lucide-react';
+import { FileUp, Clock, BookOpen, Users, CheckCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ActivityFeed } from '@/components/dashboard/activity-feed';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
+import { RecentSubmissions } from '@/components/dashboard/recent-submissions';
 
 export default function DashboardPage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [scholarThesis, setScholarThesis] = useState<Thesis | null | undefined>(undefined);
   const [scholarActivity, setScholarActivity] = useState<Activity[]>([]);
+  const [guideTheses, setGuideTheses] = useState<Thesis[]>([]);
+  const [guideActivity, setGuideActivity] = useState<Activity[]>([]);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
-      const user = JSON.parse(storedUser);
+      const user = JSON.parse(storedUser) as User;
       setCurrentUser(user);
 
       if (user.role === 'Scholar') {
-        // Find the thesis belonging to the current scholar
         const thesis = allTheses.find(t => t.scholar.name === user.name);
         setScholarThesis(thesis);
         if (thesis) {
-          // Filter activity log for this scholar's thesis
           const activity = activityLog.filter(a => a.user.name === user.name || a.details?.includes(thesis.title));
           setScholarActivity(activity);
         }
+      } else if (user.role === 'Guide') {
+        const theses = allTheses.filter(t => t.guide.id === user.id);
+        setGuideTheses(theses);
+        const guideScholarNames = theses.map(t => t.scholar.name);
+        const activity = activityLog.filter(a => guideScholarNames.includes(a.user.name));
+        setGuideActivity(activity.slice(0, 5));
       }
     }
   }, []);
@@ -52,6 +59,14 @@ export default function DashboardPage() {
       <div className="space-y-8">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-48 w-full" />
+        <div className="grid gap-8 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+                <Skeleton className="h-72 w-full" />
+            </div>
+            <div>
+                <Skeleton className="h-72 w-full" />
+            </div>
+        </div>
       </div>
     );
   }
@@ -124,7 +139,66 @@ export default function DashboardPage() {
     );
   }
 
-  // Default dashboard for other roles
+  if (currentUser.role === 'Guide') {
+      const thesesUnderReview = guideTheses.filter(t => ['With Guide', 'With Registrar', 'Evaluation Pending'].includes(t.status)).length;
+      const approvedCount = guideTheses.filter(t => t.status === 'Approved').length;
+
+    return (
+        <div className="space-y-8">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight">Guide Dashboard</h1>
+                <p className="text-muted-foreground">Overview of your scholars and their thesis progress.</p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Scholars</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{guideTheses.length}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Under Review</CardTitle>
+                        <BookOpen className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{thesesUnderReview}</div>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Approved Theses</CardTitle>
+                        <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{approvedCount}</div>
+                    </CardContent>
+                </Card>
+            </div>
+             <div className="grid gap-8 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                   <RecentSubmissions theses={guideTheses} />
+                </div>
+                <div>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Recent Activity</CardTitle>
+                            <CardDescription>Recent activities from your scholars.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ActivityFeed activities={guideActivity} />
+                        </CardContent>
+                    </Card>
+                </div>
+             </div>
+        </div>
+    )
+  }
+
+  // Default dashboard for other roles (VC, Registrar)
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>

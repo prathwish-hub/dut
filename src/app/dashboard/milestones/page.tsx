@@ -1,0 +1,143 @@
+'use client';
+
+import { useState, useMemo, useEffect } from 'react';
+import { theses as allTheses } from '@/lib/data';
+import type { Thesis, User, ThesisMilestone } from '@/lib/types';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+
+const milestones: ThesisMilestone[] = ['Proposal', 'Synopsis', 'Final', 'Viva'];
+
+export default function MilestonesPage() {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [theses, setTheses] = useState<Thesis[]>([]);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('currentUser');
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setCurrentUser(user);
+      if (user.role === 'Guide') {
+        const filteredTheses = allTheses.filter(t => t.guide.id === user.id);
+        setTheses(filteredTheses);
+      } else {
+        setTheses(allTheses);
+      }
+    }
+  }, []);
+
+  const milestoneData = useMemo(() => {
+    return milestones.map(milestone => {
+      const milestoneTheses = theses.filter(t => t.milestone === milestone);
+      const completed = milestoneTheses.filter(t => ['Approved', 'With VC'].includes(t.status)).length;
+      const inProgress = milestoneTheses.length - completed;
+      return {
+        name: milestone,
+        theses: milestoneTheses,
+        completed,
+        inProgress,
+        total: milestoneTheses.length,
+      };
+    });
+  }, [theses]);
+
+   const getBadgeVariant = (status: string) => {
+    switch (status) {
+      case 'Approved':
+        return 'default';
+      case 'Rejected':
+        return 'destructive';
+      default:
+        return 'secondary';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+       <div>
+        <h1 className="text-3xl font-bold tracking-tight">Thesis Milestones</h1>
+        <p className="text-muted-foreground">
+          Track the progress of theses across different milestones.
+        </p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {milestoneData.map(milestone => (
+          <Card key={milestone.name}>
+            <CardHeader>
+              <CardTitle>{milestone.name}</CardTitle>
+              <CardDescription>{milestone.total} Theses</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-1 text-sm">
+                <p className="flex justify-between">
+                  <span>Completed:</span>
+                  <span className="font-semibold">{milestone.completed}</span>
+                </p>
+                <p className="flex justify-between">
+                  <span>In Progress:</span>
+                  <span className="font-semibold">{milestone.inProgress}</span>
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="space-y-4">
+        {milestoneData.map(milestone => (
+          milestone.theses.length > 0 && (
+            <Card key={`table-${milestone.name}`}>
+              <CardHeader>
+                <CardTitle>{milestone.name} Submissions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Scholar</TableHead>
+                      <TableHead>Thesis Title</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Submitted On</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {milestone.theses.map(thesis => (
+                      <TableRow key={thesis.id}>
+                        <TableCell>
+                           <Link href={`/dashboard/theses/${thesis.id}`} className="font-medium text-primary hover:underline">
+                            {thesis.scholar.name}
+                          </Link>
+                        </TableCell>
+                        <TableCell>{thesis.title}</TableCell>
+                        <TableCell>
+                          <Badge variant={getBadgeVariant(thesis.status)}>{thesis.status}</Badge>
+                        </TableCell>
+                        <TableCell>{new Date(thesis.submissionDate).toLocaleDateString()}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          )
+        ))}
+      </div>
+    </div>
+  );
+}

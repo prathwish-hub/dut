@@ -8,6 +8,8 @@ export type ThesisStatus =
   | 'Examiners Assigned'
   | 'Evaluation Pending';
 
+export type ThesisMilestone = 'Proposal' | 'Synopsis' | 'Final' | 'Viva';
+
 export type Examiner = {
   id: string;
   name: string;
@@ -29,7 +31,7 @@ export type Thesis = {
   plagiarismScore: number;
   guide: User;
   abstract: string;
-  milestone: 'Proposal' | 'Synopsis' | 'Final' | 'Viva';
+  milestone: ThesisMilestone;
   internalExaminer?: Examiner;
   externalExaminer?: Examiner;
 };
