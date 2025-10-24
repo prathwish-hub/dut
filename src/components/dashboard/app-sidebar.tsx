@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -9,14 +10,21 @@ import {
     SidebarMenuButton,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart, FileUp, Users, Milestone } from 'lucide-react';
+import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart, FileUp, Users, Milestone, Building } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
-import { users } from '@/lib/data';
-import { useEffect, useState } from 'react';
+import { departmentData, users } from '@/lib/data';
+import { useEffect, useState, useMemo } from 'react';
 import type { User as UserType } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+
 
 export function AppSidebar() {
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
@@ -30,6 +38,15 @@ export function AppSidebar() {
 
   const isScholar = currentUser?.role === 'Scholar';
   const isGuide = currentUser?.role === 'Guide';
+  const isRegistrarOrVC = currentUser?.role === 'Registrar' || currentUser?.role === 'VC';
+
+  const departmentsByDiscipline = useMemo(() => {
+    return departmentData.reduce((acc, dept) => {
+        (acc[dept.discipline] = acc[dept.discipline] || []).push(dept);
+        return acc;
+    }, {} as Record<string, typeof departmentData>);
+  }, []);
+
 
   return (
     <>
@@ -93,7 +110,7 @@ export function AppSidebar() {
             </>
           )}
 
-          {!isScholar && !isGuide && (
+          {isRegistrarOrVC && (
             <>
               <SidebarMenuItem>
                  <SidebarMenuButton asChild>
@@ -112,6 +129,39 @@ export function AppSidebar() {
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+               <SidebarMenuItem>
+                    <Accordion type="multiple" className="w-full">
+                        <AccordionItem value="departments" className="border-none">
+                            <AccordionTrigger className="hover:no-underline hover:bg-sidebar-accent text-sm font-medium rounded-md px-2 py-1.5 h-8">
+                                <div className="flex items-center gap-2">
+                                    <Building />
+                                    <span>Departments</span>
+                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="text-sidebar-foreground/80">
+                                <Accordion type="multiple" className="w-full pl-5">
+                                {Object.entries(departmentsByDiscipline).map(([discipline, depts]) => (
+                                    <AccordionItem value={discipline} key={discipline} className="border-l border-sidebar-border">
+                                        <AccordionTrigger className="text-xs hover:no-underline pl-4 py-1.5">
+                                            {discipline}
+                                        </AccordionTrigger>
+                                        <AccordionContent className="pl-4 pb-0">
+                                            <ul className="space-y-1 pt-1">
+                                                {depts.map(dept => (
+                                                    <li key={dept.name} className="text-xs py-1 pl-4 border-l border-sidebar-border ml-2">
+                                                        <p className='font-semibold'>{dept.name}</p>
+                                                        <p className="text-sidebar-foreground/60 text-[11px]">{dept.chairman}</p>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                                </Accordion>
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                     <Link href="/dashboard/examiners">
