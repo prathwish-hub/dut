@@ -1,3 +1,5 @@
+'use client';
+
 import { theses, users, activityLog } from '@/lib/data';
 import ThesisDetailView from '@/components/dashboard/thesis-detail-view';
 import { notFound } from 'next/navigation';
