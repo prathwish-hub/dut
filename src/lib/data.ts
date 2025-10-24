@@ -1,4 +1,4 @@
-import type { Thesis, User, Activity, Examiner } from '@/lib/types';
+import type { Thesis, User, Activity, Examiner, Notification } from '@/lib/types';
 
 export const users: User[] = [
   { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40' },
@@ -115,4 +115,42 @@ export const departmentData = [
   { name: 'Elec Eng', total: 41, color: 'hsl(var(--chart-5))' },
   { name: 'Mech Eng', total: 55, color: 'hsl(var(--chart-1))' },
   { name: 'Chemistry', total: 25, color: 'hsl(var(--chart-2))' },
+];
+
+export const notifications: Notification[] = [
+  {
+    id: 'notif-1',
+    title: 'Thesis Approved by Guide',
+    description: 'Dr. Priya Singh has approved the thesis "Advanced AI in Agricultural Drone Technology" and forwarded it to the Registrar.',
+    timestamp: '2023-10-28T11:05:00Z',
+    read: false,
+  },
+  {
+    id: 'notif-2',
+    title: 'Examiners Assigned',
+    description: 'Mr. Rajesh Kumar has assigned examiners for "Post-Colonial Narratives in Modern Indian Literature".',
+    timestamp: '2023-10-29T16:10:00Z',
+    read: false,
+  },
+  {
+    id: 'notif-3',
+    title: 'Evaluation Completed',
+    description: 'Evaluation for "Quantum Computing Models for Financial Derivatives" has been completed by examiners.',
+    timestamp: '2023-08-05T10:00:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-4',
+    title: 'VC Final Approval',
+    description: 'Prof. Anjali Verma has given the final approval for the thesis "Quantum Computing Models for Financial Derivatives".',
+    timestamp: '2023-08-10T18:30:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-5',
+    title: 'Thesis Approved by Guide',
+    description: 'Dr. Priya Singh has approved "The Genetic Basis of Drought Resistance in Maize" and forwarded it to the Registrar.',
+    timestamp: '2023-10-27T12:00:00Z',
+    read: false,
+  },
 ];

@@ -48,3 +48,11 @@ export type Activity = {
   timestamp: string;
   details?: string;
 };
+
+export type Notification = {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  read: boolean;
+};
