@@ -43,7 +43,7 @@ const statusOptions: ThesisStatus[] = [
 ];
 
 const departmentOptions = [
-    'all', 'Kannada', 'English', 'Economics', 'History', 'Political Science', 'Sociology', 'Urdu', 'Criminology and Forensic Science', 'Psychology', 'Journalism and Mass Communication', 'Yoga Science', 'Biochemistry', 'Biotechnology', 'Botany', 'Chemistry', 'Computer Science', 'Environmental Science', 'Food Technology', 'Mathematics', 'Microbiology', 'Physics', 'Statistics', 'Zoology', 'Commerce', 'Management Studies', 'Education', 'Physical Education', 'Applied Art', 'Painting', 'Sculpture', 'Animation and Multimedia'
+    'All Departments', 'Kannada', 'English', 'Economics', 'History', 'Political Science', 'Sociology', 'Urdu', 'Criminology and Forensic Science', 'Psychology', 'Journalism and Mass Communication', 'Yoga Science', 'Biochemistry', 'Biotechnology', 'Botany', 'Chemistry', 'Computer Science', 'Environmental Science', 'Food Technology', 'Mathematics', 'Microbiology', 'Physics', 'Statistics', 'Zoology', 'Commerce', 'Management Studies', 'Education', 'Physical Education', 'Applied Art', 'Painting', 'Sculpture', 'Animation and Multimedia'
 ];
 
 type SortKey = 'scholar.name' | 'submissionDate' | 'plagiarismScore';
@@ -52,7 +52,7 @@ export default function ThesesPage() {
   const [theses] = useState<Thesis[]>(allTheses);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [departmentFilter, setDepartmentFilter] = useState<string>('all');
+  const [departmentFilter, setDepartmentFilter] = useState<string>('All Departments');
   const [sortKey, setSortKey] = useState<SortKey>('submissionDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
@@ -63,7 +63,7 @@ export default function ThesesPage() {
         thesis.scholar.name.toLowerCase().includes(searchTerm.toLowerCase());
       const statusMatch = statusFilter === 'all' || thesis.status === statusFilter;
       const departmentMatch =
-        departmentFilter === 'all' || thesis.department === departmentFilter;
+        departmentFilter === 'All Departments' || thesis.department === departmentFilter;
       return searchMatch && statusMatch && departmentMatch;
     });
 
@@ -163,7 +163,6 @@ export default function ThesesPage() {
                 <SelectValue placeholder="Filter by department" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Departments</SelectItem>
                 {departmentOptions.map((dept) => (
                   <SelectItem key={dept} value={dept}>
                     {dept}

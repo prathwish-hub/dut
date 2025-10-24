@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -10,7 +9,7 @@ import {
     SidebarMenuButton,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart } from 'lucide-react';
+import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart, FileUp } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
@@ -23,15 +22,13 @@ export function AppSidebar() {
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
 
   useEffect(() => {
-    // We are now getting the user from local storage on the client side
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
       setCurrentUser(JSON.parse(storedUser));
-    } else {
-      // Fallback to the first user if nothing is in local storage
-      setCurrentUser(users[0]);
     }
   }, []);
+
+  const isScholar = currentUser?.role === 'Scholar';
 
   return (
     <>
@@ -54,31 +51,48 @@ export function AppSidebar() {
                 </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-             <SidebarMenuButton asChild>
-                <Link href="/dashboard/theses">
-                    <BookCopy />
-                    <span>Theses</span>
-                    <Badge className="ml-auto" variant="secondary">12</Badge>
-                </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-                <Link href="/dashboard/analytics">
-                    <BarChart />
-                    <span>Analytics</span>
-                </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-                <Link href="/dashboard/examiners">
-                    <User />
-                    <span>Examiners</span>
-                </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+
+          {isScholar && (
+            <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/submit">
+                        <FileUp />
+                        <span>Submit Thesis</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+
+          {!isScholar && (
+            <>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/theses">
+                        <BookCopy />
+                        <span>Theses</span>
+                        <Badge className="ml-auto" variant="secondary">12</Badge>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/analytics">
+                        <BarChart />
+                        <span>Analytics</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/examiners">
+                        <User />
+                        <span>Examiners</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </>
+          )}
+
            <SidebarMenuItem>
             <SidebarMenuButton asChild>
                 <Link href="/dashboard/notifications">
