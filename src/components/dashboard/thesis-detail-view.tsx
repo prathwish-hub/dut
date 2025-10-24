@@ -5,12 +5,14 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { FileText, User as UserIcon, Calendar, Percent } from 'lucide-react';
+import { FileText, User as UserIcon, Calendar, Percent, Download } from 'lucide-react';
 import { ActivityFeed } from './activity-feed';
 import { AiActionButtons } from './ai-action-buttons';
+import { Button } from '../ui/button';
 
 interface ThesisDetailViewProps {
   thesis: Thesis;
@@ -87,6 +89,19 @@ export default function ThesisDetailView({ thesis, activity, currentUser }: Thes
               </div>
             </div>
           </CardContent>
+          <CardFooter className="flex-col items-start gap-2">
+              <Separator />
+              <div className="flex gap-2 pt-4">
+                <Button variant="outline" size="sm">
+                  <Download className="mr-2 h-4 w-4" />
+                  View Report
+                </Button>
+                <Button variant="outline" size="sm">
+                  <Download className="mr-2 h-4 w-4" />
+                  View Plagiarism Report
+                </Button>
+              </div>
+            </CardFooter>
         </Card>
       </div>
 
