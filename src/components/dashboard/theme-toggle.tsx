@@ -4,11 +4,14 @@ import * as React from 'react';
 import { Moon, Sun } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '../ui/skeleton';
 
 export function ThemeToggle() {
   const [theme, setTheme] = React.useState<'light' | 'dark'>('light');
+  const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
+    setMounted(true);
     const isDark = document.documentElement.classList.contains('dark');
     setTheme(isDark ? 'dark' : 'light');
   }, []);
@@ -24,6 +27,10 @@ export function ThemeToggle() {
         return newTheme;
     });
   };
+
+  if (!mounted) {
+    return <Skeleton className="h-9 w-9 rounded-full" />;
+  }
 
   return (
     <Button variant="ghost" size="icon" onClick={toggleTheme}>
