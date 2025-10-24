@@ -49,7 +49,7 @@ export default function DepartmentsPage() {
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {depts.map((dept) => (
                   <div key={dept.name} className="flex flex-col rounded-lg border bg-card p-4">
-                    <h3 className="font-semibold text-primary">{dept.name}</h3>
+                    <h3 className="font-semibold text-blue-800 dark:text-blue-400">{dept.name}</h3>
                     <p className="text-sm text-muted-foreground">
                       Chairman: {dept.chairman}
                     </p>
