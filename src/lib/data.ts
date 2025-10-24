@@ -108,13 +108,43 @@ export const activityLog: Activity[] = [
 ];
 
 export const departmentData = [
-  { name: 'Computer Sci', total: 45, color: 'hsl(var(--chart-1))' },
-  { name: 'Biotech', total: 32, color: 'hsl(var(--chart-2))' },
-  { name: 'English', total: 28, color: 'hsl(var(--chart-3))' },
-  { name: 'Economics', total: 38, color: 'hsl(var(--chart-4))' },
-  { name: 'Management', total: 41, color: 'hsl(var(--chart-5))' },
-  { name: 'Physics', total: 55, color: 'hsl(var(--chart-1))' },
-  { name: 'Chemistry', total: 25, color: 'hsl(var(--chart-2))' },
+  // Arts & Humanities
+  { name: 'Kannada', total: 25, discipline: 'Arts' },
+  { name: 'English', total: 30, discipline: 'Arts' },
+  { name: 'Economics', total: 28, discipline: 'Arts' },
+  { name: 'History', total: 22, discipline: 'Arts' },
+  { name: 'Poli Sci', total: 26, discipline: 'Arts' },
+  { name: 'Sociology', total: 24, discipline: 'Arts' },
+  { name: 'Urdu', total: 15, discipline: 'Arts' },
+  { name: 'Criminology', total: 20, discipline: 'Arts' },
+  { name: 'Psychology', total: 35, discipline: 'Arts' },
+  { name: 'Journalism', total: 29, discipline: 'Arts' },
+  { name: 'Yoga Sci', total: 18, discipline: 'Arts' },
+  // Science & Technology
+  { name: 'Biochem', total: 40, discipline: 'Science' },
+  { name: 'Biotech', total: 38, discipline: 'Science' },
+  { name: 'Botany', total: 33, discipline: 'Science' },
+  { name: 'Chemistry', total: 45, discipline: 'Science' },
+  { name: 'Comp Sci', total: 55, discipline: 'Science' },
+  { name: 'Enviro Sci', total: 27, discipline: 'Science' },
+  { name: 'Food Tech', total: 23, discipline: 'Science' },
+  { name: 'Maths', total: 48, discipline: 'Science' },
+  { name: 'Microbio', total: 31, discipline: 'Science' },
+  { name: 'Physics', total: 50, discipline: 'Science' },
+  { name: 'Stats', total: 36, discipline: 'Science' },
+  { name
+: 'Zoology', total: 34, discipline: 'Science' },
+  // Commerce & Management
+  { name: 'Commerce', total: 60, discipline: 'Commerce' },
+  { name: 'Management', total: 58, discipline: 'Commerce' },
+  // Education
+  { name: 'Education', total: 42, discipline: 'Education' },
+  { name: 'Physical Ed', total: 39, discipline: 'Education' },
+  // Fine Arts
+  { name: 'Applied Art', total: 19, discipline: 'Fine Arts' },
+  { name: 'Painting', total: 21, discipline: 'Fine Arts' },
+  { name: 'Sculpture', total: 17, discipline: 'Fine Arts' },
+  { name: 'Animation', total: 28, discipline: 'Fine Arts' },
 ];
 
 export const notifications: Notification[] = [

@@ -18,14 +18,18 @@ export function OverviewChart() {
         <CardDescription>Department-wise thesis counts for the current academic year.</CardDescription>
       </CardHeader>
       <CardContent>
-        <ResponsiveContainer width="100%" height={350}>
+        <ResponsiveContainer width="100%" height={300}>
           <BarChart data={departmentData}>
             <XAxis
               dataKey="name"
               stroke="#888888"
-              fontSize={12}
+              fontSize={10}
               tickLine={false}
               axisLine={false}
+              angle={-45}
+              textAnchor="end"
+              interval={0}
+              height={70}
             />
             <YAxis
               stroke="#888888"
