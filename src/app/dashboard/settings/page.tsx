@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState, useRef, ChangeEvent } from 'react';
 import {
   Card,
   CardContent,
@@ -24,6 +25,8 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [avatarUrl, setAvatarUrl] = useState('https://picsum.photos/seed/user2/128/128');
 
   const handleSaveChanges = () => {
     toast({
@@ -39,6 +42,20 @@ export default function SettingsPage() {
     });
   };
 
+  const handlePhotoChangeClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setAvatarUrl(URL.createObjectURL(file));
+      toast({
+        title: 'Photo updated!',
+        description: 'Your profile picture has been changed. Click "Save Changes" to apply.',
+      });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -67,12 +84,13 @@ export default function SettingsPage() {
               <div className="flex items-center gap-4">
                 <Avatar className="h-20 w-20">
                   <AvatarImage
-                    src="https://picsum.photos/seed/user2/128/128"
+                    src={avatarUrl}
                     alt="Dr. Priya Singh"
                   />
                   <AvatarFallback>PS</AvatarFallback>
                 </Avatar>
-                <Button variant="outline">Change photo</Button>
+                <Input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                <Button variant="outline" onClick={handlePhotoChangeClick}>Change photo</Button>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
