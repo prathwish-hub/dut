@@ -106,6 +106,12 @@ export default function SubmitThesisPage() {
             </div>
             
             <div className="space-y-2">
+              <Label htmlFor="keywords">Keywords</Label>
+              <Input id="keywords" placeholder="e.g., Artificial Intelligence, Machine Learning, Agriculture" required />
+              <p className="text-xs text-muted-foreground">Enter comma-separated keywords.</p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="thesis-file">Upload Thesis Document (PDF)</Label>
               <Input id="thesis-file" type="file" accept=".pdf" required />
               <p className="text-xs text-muted-foreground">Max file size: 10MB.</p>
