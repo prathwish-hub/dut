@@ -10,12 +10,12 @@ import {
     SidebarMenuButton,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Bell, BookCopy, GraduationCap, Home, Settings, User, BarChart, FileUp, Users, Milestone, Building } from 'lucide-react';
+import { Bell, BookCopy, GraduationCap, Home, Settings, User as UserIcon, BarChart, FileUp, Users, Milestone, Building, Brain, Lightbulb, BookOpen } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
-import { departmentData, users } from '@/lib/data';
-import { useEffect, useState, useMemo } from 'react';
+import { users } from '@/lib/data';
+import { useEffect, useState } from 'react';
 import type { User as UserType } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 
@@ -39,7 +39,7 @@ export function AppSidebar() {
         <div className="flex items-center gap-3">
           <GraduationCap className="size-8 text-sidebar-primary" />
           <div className="flex flex-col">
-            <h2 className="text-lg font-semibold text-sidebar-foreground">DU-TTES</h2>
+            <h2 className="font-headline text-lg font-semibold text-sidebar-foreground">DU-TTES</h2>
             <p className="text-xs text-sidebar-foreground/70">Thesis Tracker</p>
           </div>
         </div>
@@ -56,14 +56,66 @@ export function AppSidebar() {
           </SidebarMenuItem>
 
           {isScholar && (
-            <SidebarMenuItem>
+            <>
+              <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                      <Link href="/dashboard/submit">
+                          <FileUp />
+                          <span>Submit Thesis</span>
+                      </Link>
+                  </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarSeparator />
+               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/submit">
-                        <FileUp />
-                        <span>Submit Thesis</span>
+                    <Link href="/dashboard/scholar/personal-details">
+                        <UserIcon />
+                        <span>Personal Details</span>
                     </Link>
                 </SidebarMenuButton>
-            </SidebarMenuItem>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/scholar/admission-details">
+                        <GraduationCap />
+                        <span>Admission Details</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/scholar/coursework">
+                        <BookOpen />
+                        <span>Coursework</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/scholar/research-works">
+                        <Brain />
+                        <span>Research Works</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/scholar/ideas-notes">
+                        <Lightbulb />
+                        <span>Ideas & Notes</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/scholar/statistics">
+                        <BarChart />
+                        <span>Statistics</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarSeparator />
+            </>
           )}
 
           {isGuide && (
@@ -125,7 +177,7 @@ export function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                     <Link href="/dashboard/examiners">
-                        <User />
+                        <UserIcon />
                         <span>Examiners</span>
                     </Link>
                 </SidebarMenuButton>
