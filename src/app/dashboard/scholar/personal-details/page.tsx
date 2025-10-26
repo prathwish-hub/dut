@@ -67,6 +67,11 @@ export default function PersonalDetailsPage() {
   const { toast } = useToast();
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const {
     control,
@@ -151,17 +156,19 @@ export default function PersonalDetailsPage() {
             Manage your personal information and documents.
           </p>
         </div>
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
-            </>
-          ) : (
-            <>
-              <Save className="mr-2 h-4 w-4" /> Save Changes
-            </>
-          )}
-        </Button>
+        {isClient && (
+          <Button type="submit" disabled={isSaving}>
+            {isSaving ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
+              </>
+            ) : (
+              <>
+                <Save className="mr-2 h-4 w-4" /> Save Changes
+              </>
+            )}
+          </Button>
+        )}
       </div>
 
        <Card>
