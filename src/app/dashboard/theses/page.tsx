@@ -49,7 +49,6 @@ const departmentOptions = [
 type SortKey = 'scholar.name' | 'submissionDate' | 'plagiarismScore';
 
 export default function ThesesPage() {
-  const [theses] = useState<Thesis[]>(allTheses);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -65,10 +64,10 @@ export default function ThesesPage() {
   }, []);
 
   const filteredAndSortedTheses = useMemo(() => {
-    let filtered = theses;
+    let filtered = allTheses;
 
     if (currentUser?.role === 'Guide') {
-        filtered = theses.filter(thesis => thesis.guide.id === currentUser.id);
+        filtered = allTheses.filter(thesis => thesis.guide.id === currentUser.id);
     }
     
     filtered = filtered.filter((thesis) => {
@@ -105,7 +104,7 @@ export default function ThesesPage() {
     });
 
     return filtered;
-  }, [theses, searchTerm, statusFilter, departmentFilter, sortKey, sortDirection, currentUser]);
+  }, [searchTerm, statusFilter, departmentFilter, sortKey, sortDirection, currentUser]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {

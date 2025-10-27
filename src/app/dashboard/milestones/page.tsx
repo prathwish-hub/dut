@@ -36,6 +36,7 @@ export default function MilestonesPage() {
         const filteredTheses = allTheses.filter(t => t.guide.id === user.id);
         setTheses(filteredTheses);
       } else {
+        // For other roles like Registrar/VC, show all theses
         setTheses(allTheses);
       }
     }

@@ -14,10 +14,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function MyScholarsPage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [scholarsTheses, setScholarsTheses] = useState<Thesis[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('currentUser');
@@ -29,6 +31,7 @@ export default function MyScholarsPage() {
         setScholarsTheses(filteredTheses);
       }
     }
+    setIsLoading(false);
   }, []);
   
   const getStatusProgress = (status: string) => {
@@ -49,6 +52,20 @@ export default function MyScholarsPage() {
         return 'secondary';
     }
   };
+
+  if (isLoading) {
+      return (
+          <div className="space-y-6">
+              <Skeleton className="h-10 w-48" />
+              <Skeleton className="h-6 w-72" />
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  <Skeleton className="h-64 w-full" />
+                  <Skeleton className="h-64 w-full" />
+                  <Skeleton className="h-64 w-full" />
+              </div>
+          </div>
+      )
+  }
 
   return (
     <div className="space-y-6">
