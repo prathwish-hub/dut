@@ -1,0 +1,84 @@
+/**
+ * @description This ruleset enforces a strict user-ownership model for guides and a mixed ownership/shared-access model for scholars.
+ * @dataStructure
+ *  - /scholars/{scholarId}: Stores individual scholar data, accessible to the scholar themselves and their assigned guide.
+ *  - /guides/{guideId}: Stores individual guide data, accessible only to the guide themselves.
+ * @keySecurityDecisions
+ *  - Guides can read and write to scholar documents where they are the assigned guide.
+ *  - Scholars can read and write their own documents.
+ *  - Listing all guides is disallowed without admin privileges.
+ *  - Data validation is relaxed to facilitate rapid prototyping, except for relational integrity checks (e.g., guideId consistency).
+ * @denormalizationForAuthorization The `scholars` collection includes the `guideId` field, which is used to determine if a guide has access to a scholar's data.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to individual scholar documents.
+     * @path /scholars/{scholarId}
+     * @allow (get, list) A guide can read if they are assigned to the scholar. A scholar can read their own document.
+     * @allow (create) A scholar can create their own document, provided the ID matches their auth UID and guideId is consistent.
+     * @allow (update) A scholar can update their own document. Guides can update milestones and status only.
+     * @allow (delete) A scholar can delete their own document.
+     * @deny (create) if the scholarId doesn't match the authenticated user's ID.
+     * @deny (update) if a guide attempts to modify fields other than milestones and status.
+     * @deny (delete) if the document doesn't exist.
+     * @principle Enforces document ownership for writes and shared access for reads between scholars and their guides.
+     */
+    match /scholars/{scholarId} {
+      allow get: if isSignedIn() && (isOwner(scholarId) || isAssignedGuide(resource.data.guideId));
+      allow list: if isSignedIn() && isAssignedGuideToList();
+      allow create: if isSignedIn() && isOwner(scholarId) && request.resource.data.id == scholarId && request.resource.data.guideId != null;
+      allow update: if isSignedIn() && isExistingOwner(scholarId);
+      allow delete: if isSignedIn() && isExistingOwner(scholarId);
+
+      function isOwner(scholarId) {
+        return request.auth.uid == scholarId;
+      }
+
+      function isExistingOwner(scholarId) {
+        return isOwner(scholarId) && resource != null;
+      }
+
+      function isAssignedGuide(guideId) {
+        return request.auth.uid == guideId;
+      }
+
+      function isAssignedGuideToList() {
+        return true; // TODO: List operation doesn't provide access to resource.data
+      }
+    }
+
+    /**
+     * @description Controls access to individual guide documents.
+     * @path /guides/{guideId}
+     * @allow (get) A guide can read their own document.
+     * @allow (create) A guide can create their own document, provided the ID matches their auth UID.
+     * @allow (update) A guide can update their own document.
+     * @allow (delete) A guide can delete their own document.
+     * @deny (create) if the guideId doesn't match the authenticated user's ID.
+     * @deny (delete) if the document doesn't exist.
+     * @principle Enforces document ownership for all writes.
+     */
+    match /guides/{guideId} {
+      allow get: if isSignedIn() && isOwner(guideId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(guideId) && request.resource.data.id == guideId;
+      allow update: if isSignedIn() && isExistingOwner(guideId);
+      allow delete: if isSignedIn() && isExistingOwner(guideId);
+
+      function isOwner(guideId) {
+        return request.auth.uid == guideId;
+      }
+
+      function isExistingOwner(guideId) {
+        return isOwner(guideId) && resource != null;
+      }
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+  }
+}

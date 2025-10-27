@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "Scholar": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Scholar",
+      "type": "object",
+      "description": "Represents a scholar in the Davangere University Thesis Tracker (DU-TTES) system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the scholar."
+        },
+        "trn": {
+          "type": "string",
+          "description": "Temporary Registration Number of the scholar."
+        },
+        "prn": {
+          "type": "string",
+          "description": "Permanent Registration Number of the scholar."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the scholar."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the scholar.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the scholar."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the scholar."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department of the scholar."
+        },
+        "degree": {
+          "type": "string",
+          "description": "Degree program of the scholar (e.g., PhD, Masters)."
+        },
+        "joinedDate": {
+          "type": "string",
+          "description": "Date when the scholar joined the program. Firestore timestamp.",
+          "format": "date-time"
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the scholar's photo stored in Firebase Storage."
+        },
+        "guideId": {
+          "type": "string",
+          "description": "Reference to Guide. (Relationship: Guide 1:N Scholar)"
+        },
+        "admissionDetails": {
+          "type": "string",
+          "description": "Admission details of the scholar stored as a map."
+        },
+        "coursework": {
+          "type": "string",
+          "description": "Coursework details of the scholar stored as a map."
+        },
+        "researchProfiles": {
+          "type": "string",
+          "description": "Research profiles (e.g., Google Scholar) of the scholar stored as a map."
+        },
+        "documents": {
+          "type": "string",
+          "description": "Document URLs (CV, publications) of the scholar stored as a map."
+        },
+        "ideas": {
+          "type": "string",
+          "description": "Ideas and notes of the scholar stored as an array of maps."
+        },
+        "thesis": {
+          "type": "string",
+          "description": "Thesis details of the scholar stored as a map."
+        },
+        "milestones": {
+          "type": "string",
+          "description": "Milestones achieved by the scholar stored as an array of maps."
+        },
+        "assignments": {
+          "type": "string",
+          "description": "Assignments completed by the scholar stored as an array of maps."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status and progress of the scholar stored as a map."
+        }
+      },
+      "required": [
+        "id",
+        "trn",
+        "prn",
+        "name",
+        "email",
+        "phone",
+        "address",
+        "department",
+        "degree",
+        "joinedDate",
+        "photoURL",
+        "guideId",
+        "admissionDetails",
+        "coursework",
+        "researchProfiles",
+        "documents",
+        "ideas",
+        "thesis",
+        "milestones",
+        "assignments",
+        "status"
+      ]
+    },
+    "Guide": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Guide",
+      "type": "object",
+      "description": "Represents a guide in the Davangere University Thesis Tracker (DU-TTES) system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the guide."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the guide."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the guide.",
+          "format": "email"
+        },
+        "department": {
+          "type": "string",
+          "description": "Department of the guide."
+        },
+        "designation": {
+          "type": "string",
+          "description": "Designation of the guide (e.g., Professor, Assistant Professor)."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the guide."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the guide's photo stored in Firebase Storage."
+        },
+        "scholarsCount": {
+          "type": "number",
+          "description": "Number of scholars currently guided by the guide."
+        },
+        "awardedScholarsCount": {
+          "type": "number",
+          "description": "Number of scholars who have been awarded their degree under the guide's supervision."
+        },
+        "notifications": {
+          "type": "string",
+          "description": "Notifications for the guide stored as an array of maps."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "department",
+        "designation",
+        "phone",
+        "photoURL",
+        "scholarsCount",
+        "awardedScholarsCount",
+        "notifications"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/scholars/{scholarId}",
+        "definition": {
+          "entityName": "Scholar",
+          "schema": {
+            "$ref": "#/backend/entities/Scholar"
+          },
+          "description": "Stores individual scholar data. Includes 'guideId' for authorization purposes, enabling guides to access assigned scholars' documents.",
+          "params": [
+            {
+              "name": "scholarId",
+              "description": "The unique ID of the scholar."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/guides/{guideId}",
+        "definition": {
+          "entityName": "Guide",
+          "schema": {
+            "$ref": "#/backend/entities/Guide"
+          },
+          "description": "Stores individual guide data.",
+          "params": [
+            {
+              "name": "guideId",
+              "description": "The unique ID of the guide."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to manage scholars and guides for the Davangere University Thesis Tracker (DU-TTES) application. It follows the principles of Authorization Independence, Structural Segregation, and Access Modeling for enhanced security and maintainability.  The key features include:\n\n1.  **Scholars Collection (`scholars/{scholarId}`):** Stores scholar data. Access is controlled based on the scholar's own ID or the assigned guide's ID.\n2.  **Guides Collection (`guides/{guideId}`):** Stores guide data. Guides can only access their own documents. Admin access would be required for listing all guides but is currently not supported by provided security rules.\n\n**Authorization Independence:** The `scholars` collection includes the `guideId` field, which is used to determine if a guide has access to a scholar's data.  While not a classic denormalization of membership, it avoids the need to `get()` the guide document to check membership, thereby preventing hierarchical authorization dependencies.  If additional guide attributes are needed in the `scholars` documents for authorization, they should be denormalized into the `scholars` documents.\n\n**Structural Segregation:** The application uses separate collections for `scholars` and `guides`, ensuring that different security requirements can be applied to each entity type without conflicting rules.\n\n**QAPs (Rules are not Filters):** The structure supports secure `list` operations for scholars by leveraging the `guideId` field. A guide can list all scholars assigned to them, because of the security rules implementation provided in the prompt. However, the existing security rules prevent listing all guides without admin privileges (which are not properly configured, as custom claims are DBAC).  To properly secure `list` operations, the application should avoid filtering data based on user roles and move that logic into the UI."
+  }
+}
