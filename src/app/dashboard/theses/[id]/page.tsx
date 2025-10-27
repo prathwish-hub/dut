@@ -1,7 +1,6 @@
-
 'use client';
 
-import { theses, activityLog } from '@/lib/data';
+import { theses as allTheses, activityLog } from '@/lib/data';
 import ThesisDetailView from '@/components/dashboard/thesis-detail-view';
 import { notFound } from 'next/navigation';
 import { useParams } from 'next/navigation';
