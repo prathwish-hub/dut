@@ -28,6 +28,7 @@ import { User, Save, Loader2, FileUp, Briefcase, GraduationCap, Book, Link as Li
 import type { User as UserType } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { users, departmentData } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const guidePersonalSchema = z.object({
   fullName: z.string().min(1, 'Full name is required'),
@@ -70,6 +71,11 @@ export default function GuidePersonalPage() {
   const { toast } = useToast();
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const {
     control,
@@ -86,16 +92,18 @@ export default function GuidePersonalPage() {
   });
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('currentUser');
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      setCurrentUser(user);
-      reset({
-          fullName: user.name,
-          email: user.email,
-      })
+    if (isClient) {
+        const storedUser = localStorage.getItem('currentUser');
+        if (storedUser) {
+          const user = JSON.parse(storedUser);
+          setCurrentUser(user);
+          reset({
+              fullName: user.name,
+              email: user.email,
+          })
+        }
     }
-  }, [reset]);
+  }, [reset, isClient]);
 
   const watchedFields = watch();
   const profileCompleteness = useMemo(() => {
@@ -141,6 +149,25 @@ export default function GuidePersonalPage() {
         {errors[name] && <p className="text-sm text-destructive">{errors[name]?.message?.toString()}</p>}
     </div>
   );
+  
+  if (!isClient) {
+      return (
+          <div className="space-y-8">
+            <div className="flex justify-between items-center">
+              <div>
+                <Skeleton className="h-10 w-64" />
+                <Skeleton className="h-4 w-96 mt-2" />
+              </div>
+              <Skeleton className="h-12 w-36 rounded-full" />
+            </div>
+             <Skeleton className="h-32 w-full" />
+             <Skeleton className="h-64 w-full" />
+             <Skeleton className="h-48 w-full" />
+             <Skeleton className="h-72 w-full" />
+             <Skeleton className="h-48 w-full" />
+          </div>
+      );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
