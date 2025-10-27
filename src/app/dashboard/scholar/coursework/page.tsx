@@ -77,7 +77,6 @@ const sectionAnimation = {
 const allSubjects = [
     { id: 'subj-01', title: 'Research Methodology' },
     { id: 'subj-02', title: 'Research and Publication Ethics' },
-    { id: 'subj-03', title: 'Cognate Subject' },
 ];
 
 
