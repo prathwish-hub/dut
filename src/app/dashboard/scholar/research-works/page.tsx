@@ -129,9 +129,9 @@ export default function ResearchWorksPage() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
        <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Research Works & Ideas</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Research Works</h1>
           <p className="text-muted-foreground">
-            Manage your research profiles, publications, and ideas.
+            Manage your research profiles and publications.
           </p>
         </div>
         <Button type="submit" disabled={isSaving} className="fixed bottom-8 right-8 z-10 shadow-lg rounded-full w-32 h-12">
@@ -179,7 +179,7 @@ export default function ResearchWorksPage() {
             {renderProfileInput('personalWebsite', 'Personal Research Website', <LinkIcon className="w-4 h-4"/>, 'https://your.website.com')}
           </CardContent>
         </Card>
-      </motion.div>
+       </motion.div>
 
        <motion.div {...sectionAnimation} transition={{ delay: 0.2 }}>
         <Card>
@@ -200,4 +200,5 @@ export default function ResearchWorksPage() {
     </form>
   );
 }
+
 
