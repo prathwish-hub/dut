@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -55,8 +56,10 @@ export default function ThesesPage() {
   const [departmentFilter, setDepartmentFilter] = useState<string>('All Departments');
   const [sortKey, setSortKey] = useState<SortKey>('submissionDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
       setCurrentUser(JSON.parse(storedUser));
@@ -136,6 +139,10 @@ export default function ThesesPage() {
       <ArrowUpDown className="ml-2 h-4 w-4" />
     );
   };
+
+  if (!isClient) {
+    return null;
+  }
 
 
   return (
