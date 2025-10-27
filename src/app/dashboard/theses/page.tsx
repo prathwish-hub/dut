@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
@@ -28,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowUpDown, Search } from 'lucide-react';
+import { ArrowUpDown, BookOpen, CheckCircle, Clock, Search, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
@@ -66,12 +65,15 @@ export default function ThesesPage() {
     }
   }, []);
 
-  const filteredAndSortedTheses = useMemo(() => {
-    let filtered = allTheses;
-
+  const guideTheses = useMemo(() => {
     if (currentUser?.role === 'Guide') {
-        filtered = allTheses.filter(thesis => thesis.guide.id === currentUser.id);
+      return allTheses.filter(thesis => thesis.guide.id === currentUser.id);
     }
+    return allTheses;
+  }, [currentUser]);
+
+  const filteredAndSortedTheses = useMemo(() => {
+    let filtered = guideTheses;
     
     filtered = filtered.filter((thesis) => {
       const searchMatch =
@@ -107,7 +109,15 @@ export default function ThesesPage() {
     });
 
     return filtered;
-  }, [searchTerm, statusFilter, departmentFilter, sortKey, sortDirection, currentUser]);
+  }, [searchTerm, statusFilter, departmentFilter, sortKey, sortDirection, guideTheses]);
+
+  const stats = useMemo(() => {
+    const total = guideTheses.length;
+    const pending = guideTheses.filter(t => t.status === 'With Guide').length;
+    const approved = guideTheses.filter(t => t.status === 'Approved').length;
+    const rejected = guideTheses.filter(t => t.status === 'Rejected').length;
+    return { total, pending, approved, rejected };
+  }, [guideTheses]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -144,18 +154,60 @@ export default function ThesesPage() {
     return null;
   }
 
-
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Thesis Submissions</h1>
+        <p className="text-muted-foreground">
+          {currentUser?.role === 'Guide' ? 'Browse and manage submissions from your scholars.' : 'Browse and manage all thesis submissions.'}
+        </p>
+      </div>
+
+       {currentUser?.role === 'Guide' && (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Theses</CardTitle>
+              <BookOpen className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.total}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Review</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.pending}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Approved</CardTitle>
+              <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.approved}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Rejected</CardTitle>
+              <XCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.rejected}</div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       <Card>
         <CardHeader>
-          <CardTitle>Thesis Submissions</CardTitle>
-          <CardDescription>
-            {currentUser?.role === 'Guide' ? 'Browse and manage submissions from your scholars.' : 'Browse and manage all thesis submissions.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <CardTitle>Submissions Overview</CardTitle>
+           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
@@ -191,6 +243,8 @@ export default function ThesesPage() {
               </SelectContent>
             </Select>
           </div>
+        </CardHeader>
+        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
