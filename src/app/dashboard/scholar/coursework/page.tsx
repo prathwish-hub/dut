@@ -31,6 +31,7 @@ import { Progress } from '@/components/ui/progress';
 import { departmentData } from '@/lib/data';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
+import { Separator } from '@/components/ui/separator';
 
 const subjectSchema = z.object({
   id: z.string(),
@@ -38,6 +39,13 @@ const subjectSchema = z.object({
   marksObtained: z.number().optional(),
   maxMarks: z.number().optional(),
   selected: z.boolean().default(false),
+});
+
+const otherSubjectSchema = z.object({
+  id: z.string(),
+  title: z.string().min(1, 'Subject title cannot be empty'),
+  marksObtained: z.number().optional(),
+  maxMarks: z.number().optional(),
 });
 
 const courseworkSchema = z.object({
@@ -49,6 +57,7 @@ const courseworkSchema = z.object({
   semester: z.string().min(1, 'Semester is required'),
   domainSubject: z.string().min(1, 'Domain subject is required'),
   subjects: z.array(subjectSchema),
+  otherSubjects: z.array(otherSubjectSchema).optional(),
   resultStatus: z.string().optional(),
   marksCard: z.any().optional(),
   domainCertificate: z.any().optional(),
@@ -67,10 +76,8 @@ const sectionAnimation = {
 
 const allSubjects = [
     { id: 'subj-01', title: 'Research Methodology' },
-    { id: 'subj-02', title: 'Advanced Data Analysis' },
-    { id: 'subj-03', title: 'Scientific Writing' },
-    { id: 'subj-04', title: 'Seminar on Research Ethics' },
-    { id: 'subj-05', title: 'Literature Review Techniques' },
+    { id: 'subj-02', title: 'Research and Publication Ethics' },
+    { id: 'subj-03', title: 'Cognate Subject' },
 ];
 
 
@@ -93,6 +100,7 @@ export default function CourseworkPage() {
       courseworkYear: new Date().getFullYear(),
       degree: 'Ph.D.',
       subjects: allSubjects.map(s => ({...s, selected: false, maxMarks: 100})),
+      otherSubjects: [],
       milestoneStatus: 'Ongoing',
       isVerified: false
     },
@@ -102,6 +110,12 @@ export default function CourseworkPage() {
     control,
     name: "subjects"
   });
+  
+  const { fields: otherSubjectFields, append, remove } = useFieldArray({
+    control,
+    name: "otherSubjects"
+  });
+
 
   useEffect(() => {
     const storedUser = localStorage.getItem('currentUser');
@@ -114,13 +128,14 @@ export default function CourseworkPage() {
   const watchedFields = watch();
   
   const courseworkCompleteness = useMemo(() => {
-    const totalFields = 7 + (watchedFields.subjects?.filter(s => s.selected).length || 0); // Basic fields + selected subjects
+    const totalFields = 7 + (watchedFields.subjects?.filter(s => s.selected).length || 0) + (watchedFields.otherSubjects?.length || 0);
     const filledFields = Object.values(watchedFields).filter(value => {
       return value !== '' && value !== undefined && value !== null && value !== 0 && !Array.isArray(value);
     }).length;
      const filledSubjects = watchedFields.subjects?.filter(s => s.selected && s.marksObtained !== undefined).length || 0;
-    
-    return Math.round(((filledFields + filledSubjects) / totalFields) * 100);
+     const filledOtherSubjects = watchedFields.otherSubjects?.filter(s => s.title && s.marksObtained !== undefined).length || 0;
+
+    return Math.round(((filledFields + filledSubjects + filledOtherSubjects) / totalFields) * 100);
   }, [watchedFields]);
 
   const onSubmit = (data: CourseworkForm) => {
@@ -250,27 +265,55 @@ export default function CourseworkPage() {
             <CardDescription>Select your subjects and enter the marks obtained.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card className="p-4">
-                  <h4 className="font-semibold mb-2">Select Subjects</h4>
-                  {subjectFields.map((field, index) => (
-                    <Controller
-                        key={field.id}
-                        control={control}
-                        name={`subjects.${index}.selected`}
-                        render={({ field: controllerField }) => (
-                            <div className="flex items-center space-x-2 py-1">
-                                <Checkbox
-                                    id={`subjects.${index}`}
-                                    checked={controllerField.value}
-                                    onCheckedChange={controllerField.onChange}
-                                />
-                                <Label htmlFor={`subjects.${index}`} className="font-normal">{field.title}</Label>
-                            </div>
-                        )}
-                    />
-                ))}
-              </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <Card className="p-4">
+                    <h4 className="font-semibold mb-2">Select Subjects</h4>
+                    {subjectFields.map((field, index) => (
+                      <Controller
+                          key={field.id}
+                          control={control}
+                          name={`subjects.${index}.selected`}
+                          render={({ field: controllerField }) => (
+                              <div className="flex items-center space-x-2 py-1">
+                                  <Checkbox
+                                      id={`subjects.${index}`}
+                                      checked={controllerField.value}
+                                      onCheckedChange={controllerField.onChange}
+                                  />
+                                  <Label htmlFor={`subjects.${index}`} className="font-normal">{field.title}</Label>
+                              </div>
+                          )}
+                      />
+                  ))}
+                </Card>
+                 
+                <Card className="p-4">
+                  <h4 className="font-semibold mb-2">Other Subjects</h4>
+                  <div className='space-y-4'>
+                  {otherSubjectFields.map((field, index) => (
+                    <div key={field.id} className="flex items-end gap-2">
+                      <div className="flex-grow space-y-2">
+                        <Label htmlFor={`otherSubjects.${index}.title`} className="sr-only">Subject Title</Label>
+                        <Controller
+                          name={`otherSubjects.${index}.title`}
+                          control={control}
+                          render={({ field: controllerField }) => (
+                            <Input {...controllerField} placeholder="Enter subject title" />
+                          )}
+                        />
+                      </div>
+                      <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button type="button" variant="outline" size="sm" onClick={() => append({ id: `other-${Date.now()}`, title: ''})}>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add Other Subject
+                  </Button>
+                  </div>
+                </Card>
+              </div>
               <div className="space-y-4">
                 {subjectFields.map((field, index) => (
                     watchedFields.subjects[index]?.selected && (
@@ -313,8 +356,50 @@ export default function CourseworkPage() {
                        </div>
                     )
                 ))}
+                
+                {otherSubjectFields.map((field, index) => (
+                     <div key={field.id} className="grid grid-cols-2 gap-4 p-4 border rounded-lg">
+                         <div className="col-span-2">
+                              <p className="font-semibold">{watchedFields.otherSubjects?.[index]?.title || 'New Subject'}</p>
+                         </div>
+                         <div className="space-y-2">
+                          <Label htmlFor={`otherSubjects.${index}.marksObtained`}>Marks Obtained</Label>
+                          <Controller
+                              name={`otherSubjects.${index}.marksObtained`}
+                              control={control}
+                              render={({ field: controllerField }) => (
+                                  <Input
+                                      id={`otherSubjects.${index}.marksObtained`}
+                                      type="number"
+                                      placeholder="e.g., 85"
+                                      {...controllerField}
+                                      onChange={e => controllerField.onChange(parseInt(e.target.value, 10))}
+                                  />
+                              )}
+                          />
+                         </div>
+                         <div className="space-y-2">
+                           <Label htmlFor={`otherSubjects.${index}.maxMarks`}>Max Marks</Label>
+                           <Controller
+                              name={`otherSubjects.${index}.maxMarks`}
+                              control={control}
+                              render={({ field: controllerField }) => (
+                                  <Input
+                                      id={`otherSubjects.${index}.maxMarks`}
+                                      type="number"
+                                      placeholder="e.g., 100"
+                                      {...controllerField}
+                                      onChange={e => controllerField.onChange(parseInt(e.target.value, 10) || 100)}
+                                  />
+                              )}
+                          />
+                         </div>
+                     </div>
+                  ))}
+
               </div>
             </div>
+             <Separator />
              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                 {renderFileInput('marksCard', 'Upload Consolidated Marks Card (PDF)')}
                 <div className="space-y-2">
