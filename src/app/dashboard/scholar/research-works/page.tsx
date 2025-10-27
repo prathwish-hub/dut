@@ -22,15 +22,15 @@ import type { User as UserType } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 
 const researchIdentitySchema = z.object({
-  googleScholarId: z.string().optional(),
+  googleScholarId: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
   scopusAuthorId: z.string().optional(),
-  orcidId: z.string().optional(),
+  orcidId: z.string().regex(/(\d{4}-){3}\d{4}/, "Invalid ORCID format").optional().or(z.literal('')),
   ieeeXploreId: z.string().optional(),
   researchGateId: z.string().optional(),
   academiaEduId: z.string().optional(),
   publonsId: z.string().optional(),
-  linkedInProfile: z.string().url().or(z.literal('')).optional(),
-  personalWebsite: z.string().url().or(z.literal('')).optional(),
+  linkedInProfile: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
+  personalWebsite: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
   academicCv: z.any().optional(),
   publicationsList: z.any().optional(),
   citationReport: z.any().optional(),
@@ -57,7 +57,17 @@ export default function ResearchWorksPage() {
     reset,
   } = useForm<ResearchIdentityForm>({
     resolver: zodResolver(researchIdentitySchema),
-    defaultValues: {},
+    defaultValues: {
+        googleScholarId: '',
+        scopusAuthorId: '',
+        orcidId: '',
+        ieeeXploreId: '',
+        researchGateId: '',
+        academiaEduId: '',
+        publonsId: '',
+        linkedInProfile: '',
+        personalWebsite: ''
+    },
   });
   
    useEffect(() => {
@@ -158,15 +168,15 @@ export default function ResearchWorksPage() {
             <CardDescription>Link your global research accounts to build your professional identity.</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {renderProfileInput('googleScholarId', 'Google Scholar ID', <GraduationCap />, 'e.g., scholar.google.com/citations?user=xyz')}
-            {renderProfileInput('scopusAuthorId', 'Scopus Author ID', <Book />, 'Enter your Scopus ID')}
-            {renderProfileInput('orcidId', 'ORCID ID', <Briefcase />, 'e.g., 0000-0000-0000-0000')}
-            {renderProfileInput('ieeeXploreId', 'IEEE Xplore ID', <Building />, 'Enter your IEEE ID')}
-            {renderProfileInput('researchGateId', 'ResearchGate ID', <Link2 />, 'Enter your ResearchGate profile name')}
-            {renderProfileInput('academiaEduId', 'Academia.edu ID', <Book />, 'Enter your Academia.edu profile name')}
-            {renderProfileInput('publonsId', 'Publons / WoS ID', <GraduationCap />, 'Enter your Publons ID')}
-            {renderProfileInput('linkedInProfile', 'LinkedIn Profile', <Briefcase />, 'https://linkedin.com/in/your-profile')}
-            {renderProfileInput('personalWebsite', 'Personal Research Website', <LinkIcon />, 'https://your.website.com')}
+            {renderProfileInput('googleScholarId', 'Google Scholar ID', <GraduationCap className="w-4 h-4"/>, 'e.g., scholar.google.com/citations?user=xyz')}
+            {renderProfileInput('scopusAuthorId', 'Scopus Author ID', <Book className="w-4 h-4"/>, 'Enter your Scopus ID')}
+            {renderProfileInput('orcidId', 'ORCID ID', <Briefcase className="w-4 h-4"/>, 'e.g., 0000-0000-0000-0000')}
+            {renderProfileInput('ieeeXploreId', 'IEEE Xplore ID', <Building className="w-4 h-4"/>, 'Enter your IEEE ID')}
+            {renderProfileInput('researchGateId', 'ResearchGate ID', <Link2 className="w-4 h-4"/>, 'Enter your ResearchGate profile name')}
+            {renderProfileInput('academiaEduId', 'Academia.edu ID', <Book className="w-4 h-4"/>, 'Enter your Academia.edu profile name')}
+            {renderProfileInput('publonsId', 'Publons / WoS ID', <GraduationCap className="w-4 h-4"/>, 'Enter your Publons ID')}
+            {renderProfileInput('linkedInProfile', 'LinkedIn Profile', <Briefcase className="w-4 h-4"/>, 'https://linkedin.com/in/your-profile')}
+            {renderProfileInput('personalWebsite', 'Personal Research Website', <LinkIcon className="w-4 h-4"/>, 'https://your.website.com')}
           </CardContent>
         </Card>
       </motion.div>
@@ -190,3 +200,4 @@ export default function ResearchWorksPage() {
     </form>
   );
 }
+
