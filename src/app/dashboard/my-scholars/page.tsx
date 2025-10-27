@@ -87,7 +87,11 @@ export default function MyScholarsPage() {
                   <AvatarFallback>{thesis.scholar.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <CardTitle className="text-lg text-blue-800 dark:text-blue-400">{thesis.scholar.name}</CardTitle>
+                  <CardTitle className="text-lg text-blue-800 dark:text-blue-400">
+                     <Link href={`/dashboard/guide/scholar/${thesis.id}`} className="hover:underline">
+                        {thesis.scholar.name}
+                     </Link>
+                  </CardTitle>
                   <CardDescription>{thesis.department}</CardDescription>
                 </div>
               </div>
@@ -122,4 +126,3 @@ export default function MyScholarsPage() {
     </div>
   );
 }
-
