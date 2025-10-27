@@ -259,7 +259,7 @@ export default function CourseworkPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart /> Subject Selection & Marks
+              <BarChart /> Subject Selection &amp; Marks
             </CardTitle>
             <CardDescription>Select your subjects and enter the marks obtained.</CardDescription>
           </CardHeader>
@@ -424,7 +424,7 @@ export default function CourseworkPage() {
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    <ShieldCheck /> Progress & Verification
+                    <ShieldCheck /> Progress &amp; Verification
                 </CardTitle>
                 <CardDescription>
                     Track your coursework completion and verification status.

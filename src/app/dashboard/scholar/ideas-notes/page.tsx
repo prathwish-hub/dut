@@ -120,7 +120,7 @@ export default function IdeasNotesPage() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Lightbulb /> Ideas & Notes
+            <Lightbulb /> Ideas &amp; Notes
           </h1>
           <p className="text-muted-foreground">
             Capture your innovative thoughts, ongoing research ideas, and important notes.

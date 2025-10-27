@@ -200,6 +200,3 @@ export default function ResearchWorksPage() {
     </form>
   );
 }
-
-
-

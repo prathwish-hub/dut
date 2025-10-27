@@ -298,7 +298,7 @@ export default function AdmissionDetailsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CreditCard /> Fees & Proof Uploads
+              <CreditCard /> Fees &amp; Proof Uploads
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -375,5 +375,4 @@ export default function AdmissionDetailsPage() {
        </motion.div>
     </form>
   );
-
-    
+}
