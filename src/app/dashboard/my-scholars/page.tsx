@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { theses as allTheses, users } from '@/lib/data';
+import { theses as allTheses } from '@/lib/data';
 import type { Thesis, User } from '@/lib/types';
 import {
   Card,
@@ -111,7 +111,7 @@ export default function MyScholarsPage() {
           </Card>
         ))}
       </div>
-       {scholarsTheses.length === 0 && (
+       {scholarsTheses.length === 0 && !isLoading && (
         <Card>
             <CardContent className="p-8 text-center">
                 <h3 className="text-xl font-semibold">No Scholars Assigned</h3>
@@ -122,3 +122,4 @@ export default function MyScholarsPage() {
     </div>
   );
 }
+
