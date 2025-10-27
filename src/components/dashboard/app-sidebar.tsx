@@ -144,6 +144,14 @@ export function AppSidebar() {
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/guide/personal">
+                        <UserIcon />
+                        <span>Personal</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </>
           )}
 
