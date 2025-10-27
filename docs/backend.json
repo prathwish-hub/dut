@@ -1,7 +1,6 @@
 {
   "entities": {
     "Scholar": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Scholar",
       "type": "object",
       "description": "Represents a scholar in the Davangere University Thesis Tracker (DU-TTES) system.",
@@ -24,8 +23,8 @@
         },
         "email": {
           "type": "string",
-          "description": "Email address of the scholar.",
-          "format": "email"
+          "format": "email",
+          "description": "Email address of the scholar."
         },
         "phone": {
           "type": "string",
@@ -45,8 +44,8 @@
         },
         "joinedDate": {
           "type": "string",
-          "description": "Date when the scholar joined the program. Firestore timestamp.",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Date when the scholar joined the program. Firestore timestamp."
         },
         "photoURL": {
           "type": "string",
@@ -57,68 +56,121 @@
           "description": "Reference to Guide. (Relationship: Guide 1:N Scholar)"
         },
         "admissionDetails": {
-          "type": "string",
-          "description": "Admission details of the scholar stored as a map."
+          "type": "object",
+          "description": "Admission details of the scholar.",
+          "properties": {
+            "admissionYear": { "type": "number" },
+            "totalFees": { "type": "number" },
+            "feesPaid": { "type": "boolean" },
+            "receiptURL": { "type": "string" },
+            "remarks": { "type": "string" }
+          }
         },
         "coursework": {
-          "type": "string",
-          "description": "Coursework details of the scholar stored as a map."
+          "type": "object",
+          "description": "Coursework details of the scholar.",
+          "properties": {
+            "domainSubject": { "type": "string" },
+            "resultsFileURL": { "type": "string" },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "marks": { "type": "number" }
+                }
+              }
+            }
+          }
         },
         "researchProfiles": {
-          "type": "string",
-          "description": "Research profiles (e.g., Google Scholar) of the scholar stored as a map."
+          "type": "object",
+          "description": "Research profiles (e.g., Google Scholar) of the scholar.",
+          "properties": {
+            "googleScholar": { "type": "string" },
+            "scopus": { "type": "string" },
+            "orcid": { "type": "string" },
+            "ieee": { "type": "string" },
+            "researchGate": { "type": "string" },
+            "academia": { "type": "string" },
+            "publons": { "type": "string" },
+            "linkedin": { "type": "string" },
+            "personalWebsite": { "type": "string" }
+          }
         },
         "documents": {
-          "type": "string",
-          "description": "Document URLs (CV, publications) of the scholar stored as a map."
+          "type": "object",
+          "description": "Document URLs (CV, publications) of the scholar.",
+          "properties": {
+            "cv": { "type": "string" },
+            "publicationsList": { "type": "string" },
+            "citationReport": { "type": "string" }
+          }
         },
-        "ideas": {
-          "type": "string",
-          "description": "Ideas and notes of the scholar stored as an array of maps."
+        "ideasNotes": {
+          "type": "array",
+          "description": "Ideas and notes of the scholar.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "createdAt": { "type": "string", "format": "date-time" }
+            }
+          }
         },
         "thesis": {
-          "type": "string",
-          "description": "Thesis details of the scholar stored as a map."
+          "type": "object",
+          "description": "Thesis details of the scholar.",
+          "properties": {
+            "title": { "type": "string" },
+            "abstract": { "type": "string" },
+            "submissionDate": { "type": "string", "format": "date-time" },
+            "status": { "type": "string" },
+            "plagiarismScore": { "type": "number" },
+            "pdfURL": { "type": "string" }
+          }
         },
         "milestones": {
-          "type": "string",
-          "description": "Milestones achieved by the scholar stored as an array of maps."
+          "type": "array",
+          "description": "Milestones achieved by the scholar.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "date": { "type": "string", "format": "date-time" },
+              "status": { "type": "string" },
+              "remarks": { "type": "string" }
+            }
+          }
         },
         "assignments": {
-          "type": "string",
-          "description": "Assignments completed by the scholar stored as an array of maps."
+          "type": "array",
+          "description": "Assignments completed by the scholar.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "fileURL": { "type": "string" },
+              "submittedOn": { "type": "string", "format": "date-time" },
+              "status": { "type": "string" }
+            }
+          }
         },
         "status": {
-          "type": "string",
-          "description": "Current status and progress of the scholar stored as a map."
+          "type": "object",
+          "description": "Current status and progress of the scholar.",
+          "properties": {
+            "currentStage": { "type": "string" },
+            "progress": { "type": "number" },
+            "isAwarded": { "type": "boolean" }
+          }
         }
       },
-      "required": [
-        "id",
-        "trn",
-        "prn",
-        "name",
-        "email",
-        "phone",
-        "address",
-        "department",
-        "degree",
-        "joinedDate",
-        "photoURL",
-        "guideId",
-        "admissionDetails",
-        "coursework",
-        "researchProfiles",
-        "documents",
-        "ideas",
-        "thesis",
-        "milestones",
-        "assignments",
-        "status"
-      ]
+      "required": ["id", "name", "email", "guideId"]
     },
     "Guide": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Guide",
       "type": "object",
       "description": "Represents a guide in the Davangere University Thesis Tracker (DU-TTES) system.",
@@ -133,8 +185,8 @@
         },
         "email": {
           "type": "string",
-          "description": "Email address of the guide.",
-          "format": "email"
+          "format": "email",
+          "description": "Email address of the guide."
         },
         "department": {
           "type": "string",
@@ -161,22 +213,20 @@
           "description": "Number of scholars who have been awarded their degree under the guide's supervision."
         },
         "notifications": {
-          "type": "string",
-          "description": "Notifications for the guide stored as an array of maps."
+          "type": "array",
+          "description": "Notifications for the guide.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "message": { "type": "string" },
+              "createdAt": { "type": "string", "format": "date-time" },
+              "read": { "type": "boolean" }
+            }
+          }
         }
       },
-      "required": [
-        "id",
-        "name",
-        "email",
-        "department",
-        "designation",
-        "phone",
-        "photoURL",
-        "scholarsCount",
-        "awardedScholarsCount",
-        "notifications"
-      ]
+      "required": ["id", "name", "email"]
     }
   },
   "auth": {
@@ -186,40 +236,17 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/scholars/{scholarId}",
-        "definition": {
-          "entityName": "Scholar",
-          "schema": {
-            "$ref": "#/backend/entities/Scholar"
-          },
-          "description": "Stores individual scholar data. Includes 'guideId' for authorization purposes, enabling guides to access assigned scholars' documents.",
-          "params": [
-            {
-              "name": "scholarId",
-              "description": "The unique ID of the scholar."
-            }
-          ]
-        }
+    "/scholars/{scholarId}": {
+      "schema": {
+        "$ref": "#/entities/Scholar"
       },
-      {
-        "path": "/guides/{guideId}",
-        "definition": {
-          "entityName": "Guide",
-          "schema": {
-            "$ref": "#/backend/entities/Guide"
-          },
-          "description": "Stores individual guide data.",
-          "params": [
-            {
-              "name": "guideId",
-              "description": "The unique ID of the guide."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "This Firestore structure is designed to manage scholars and guides for the Davangere University Thesis Tracker (DU-TTES) application. It follows the principles of Authorization Independence, Structural Segregation, and Access Modeling for enhanced security and maintainability.  The key features include:\n\n1.  **Scholars Collection (`scholars/{scholarId}`):** Stores scholar data. Access is controlled based on the scholar's own ID or the assigned guide's ID.\n2.  **Guides Collection (`guides/{guideId}`):** Stores guide data. Guides can only access their own documents. Admin access would be required for listing all guides but is currently not supported by provided security rules.\n\n**Authorization Independence:** The `scholars` collection includes the `guideId` field, which is used to determine if a guide has access to a scholar's data.  While not a classic denormalization of membership, it avoids the need to `get()` the guide document to check membership, thereby preventing hierarchical authorization dependencies.  If additional guide attributes are needed in the `scholars` documents for authorization, they should be denormalized into the `scholars` documents.\n\n**Structural Segregation:** The application uses separate collections for `scholars` and `guides`, ensuring that different security requirements can be applied to each entity type without conflicting rules.\n\n**QAPs (Rules are not Filters):** The structure supports secure `list` operations for scholars by leveraging the `guideId` field. A guide can list all scholars assigned to them, because of the security rules implementation provided in the prompt. However, the existing security rules prevent listing all guides without admin privileges (which are not properly configured, as custom claims are DBAC).  To properly secure `list` operations, the application should avoid filtering data based on user roles and move that logic into the UI."
+      "description": "Stores individual scholar data. Includes 'guideId' for authorization purposes, enabling guides to access assigned scholars' documents."
+    },
+    "/guides/{guideId}": {
+      "schema": {
+        "$ref": "#/entities/Guide"
+      },
+      "description": "Stores individual guide data."
+    }
   }
 }
