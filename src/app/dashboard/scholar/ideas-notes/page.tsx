@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { User, Save, Loader2, Lightbulb, Brain, FileUp, PlusCircle, Trash2, BookText } from 'lucide-react';
+import { User, Save, Loader2, Lightbulb, Brain, FileUp, PlusCircle, Trash2, BookText, Wand2, FileText } from 'lucide-react';
 import type { User as UserType } from '@/lib/types';
 import { Switch } from '@/components/ui/switch';
 
