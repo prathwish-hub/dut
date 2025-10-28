@@ -35,7 +35,7 @@ export function AppSidebar() {
   const isVC = currentUser?.role === 'VC';
 
 
-  const mainDashboardLink = "/dashboard";
+  const mainDashboardLink = isVC ? "/dashboard/vc" : "/dashboard";
 
   return (
     <>

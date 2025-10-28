@@ -13,6 +13,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RecentSubmissions } from '@/components/dashboard/recent-submissions';
 import { OverviewChart } from '@/components/dashboard/overview-chart';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -21,6 +22,7 @@ export default function DashboardPage() {
   const [guideTheses, setGuideTheses] = useState<Thesis[]>([]);
   const [guideActivity, setGuideActivity] = useState<Activity[]>([]);
   const [isClient, setIsClient] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setIsClient(true);
@@ -42,12 +44,14 @@ export default function DashboardPage() {
         const guideScholarNames = theses.map(t => t.scholar.name);
         const activity = activityLog.filter(a => guideScholarNames.includes(a.user.name));
         setGuideActivity(activity.slice(0, 5));
+      } else if (user.role === 'VC') {
+        router.replace('/dashboard/vc');
       }
     }
-  }, []);
+  }, [router]);
 
   const universityStats = useMemo(() => {
-    if (!currentUser || (currentUser.role !== 'VC' && currentUser.role !== 'Registrar')) return null;
+    if (!currentUser || (currentUser.role !== 'Registrar')) return null;
 
     const totalTheses = allTheses.length;
     const totalScholars = new Set(allTheses.map(t => t.scholar.name)).size;
@@ -213,7 +217,7 @@ export default function DashboardPage() {
     )
   }
 
-  if (currentUser.role === 'VC' || currentUser.role === 'Registrar') {
+  if (currentUser.role === 'Registrar') {
     return (
       <div className="space-y-8">
         <div>

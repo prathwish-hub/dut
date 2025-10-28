@@ -11,6 +11,7 @@ export type ThesisStatus =
   | 'With Evaluator'
   | 'Evaluation Completed'
   | 'With VC'
+  | 'Awarded'
   ;
 
 export type ThesisMilestone = 'Proposal' | 'Synopsis' | 'Final' | 'Viva';
@@ -33,6 +34,7 @@ export type Thesis = {
   department: string;
   status: ThesisStatus;
   submissionDate: string;
+  submissionMonth: string; // e.g., "Jan", "Feb"
   plagiarismScore: number;
   guide: User;
   abstract: string;
