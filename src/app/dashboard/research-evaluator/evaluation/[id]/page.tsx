@@ -33,6 +33,9 @@ export default function EvaluationPage() {
 
   const [thesis, setThesis] = useState<Thesis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [technicalMerit, setTechnicalMerit] = useState(5);
+  const [originality, setOriginality] = useState(5);
+  const [clarity, setClarity] = useState(5);
 
   const { toast } = useToast();
 
@@ -52,7 +55,16 @@ export default function EvaluationPage() {
   }
 
   if (isLoading) {
-    return <Skeleton className="h-[600px] w-full" />;
+    return (
+      <div className="grid md:grid-cols-3 gap-6">
+        <div className="md:col-span-1 space-y-6">
+           <Skeleton className="h-[250px] w-full" />
+        </div>
+         <div className="md:col-span-2">
+           <Skeleton className="h-[600px] w-full" />
+        </div>
+      </div>
+    );
   }
 
   if (!thesis) {
@@ -86,16 +98,16 @@ export default function EvaluationPage() {
           </CardHeader>
           <CardContent className="space-y-8">
             <div className="space-y-4">
-              <Label>Technical Merit: <span className="font-bold">5</span>/10</Label>
-              <Slider defaultValue={[5]} max={10} step={1} />
+              <Label>Technical Merit: <span className="font-bold">{technicalMerit}</span>/10</Label>
+              <Slider defaultValue={[technicalMerit]} onValueChange={(value) => setTechnicalMerit(value[0])} max={10} step={1} />
             </div>
              <div className="space-y-4">
-              <Label>Originality: <span className="font-bold">5</span>/10</Label>
-              <Slider defaultValue={[5]} max={10} step={1} />
+              <Label>Originality: <span className="font-bold">{originality}</span>/10</Label>
+              <Slider defaultValue={[originality]} onValueChange={(value) => setOriginality(value[0])} max={10} step={1} />
             </div>
              <div className="space-y-4">
-              <Label>Clarity of Presentation: <span className="font-bold">5</span>/10</Label>
-              <Slider defaultValue={[5]} max={10} step={1} />
+              <Label>Clarity of Presentation: <span className="font-bold">{clarity}</span>/10</Label>
+              <Slider defaultValue={[clarity]} onValueChange={(value) => setClarity(value[0])} max={10} step={1} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="comments">Overall Comments</Label>

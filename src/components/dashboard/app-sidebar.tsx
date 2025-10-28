@@ -123,6 +123,14 @@ export function AppSidebar() {
           {isGuide && (
             <>
                 <SidebarMenuItem>
+                    <SidebarMenuButton asChild>
+                        <Link href="/dashboard">
+                            <Home />
+                            <span>Dashboard</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                     <Link href="/dashboard/guide/personal">
                         <UserIcon />
