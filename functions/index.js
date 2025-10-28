@@ -47,8 +47,8 @@ exports.logUserUpdate = functions.firestore
   });
 
 // 📧 Email Notifications
-const { onThesisUpdateSendEmails } = require("./emailNotifications.js");
-exports.onThesisUpdateSendEmails = onThesisUpdateSendEmails;
+const { onThesisWorkflowUpdate } = require("./emailNotifications.js");
+exports.onThesisWorkflowUpdate = onThesisWorkflowUpdate;
 
 // Analytics Auto Update
 const { updateAnalyticsCache: analyticsAutoUpdate } = require("./analyticsAutoUpdate.js");
