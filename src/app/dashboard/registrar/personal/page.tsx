@@ -191,7 +191,7 @@ export default function RegistrarPersonalPage() {
         </Card>
       </motion.div>
 
-      <motion.div {...sectionAnimation}>
+      <motion.div {...sectionAnimation} transition={{ delay: 0.1 }}>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Phone /> Contact Information</CardTitle>
