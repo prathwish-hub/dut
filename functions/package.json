@@ -5,6 +5,7 @@
   "scripts": {
     "test": "mocha tests/firestore.rules.test.js --exit",
     "test:functions": "mocha tests/cloudFunctions.test.js --exit",
+    "test:integration": "node tests/permissions-and-analytics.test.js",
     "emulators": "firebase emulators:start --only firestore,functions",
     "ci:test": "./ci-test.sh",
     "seed": "firebase functions:call seedDatabase --data '{}' --project du-ttes-test"
