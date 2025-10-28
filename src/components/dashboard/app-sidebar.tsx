@@ -123,15 +123,7 @@ export function AppSidebar() {
 
           {isGuide && (
             <>
-                <SidebarMenuItem>
-                    <SidebarMenuButton asChild>
-                        <Link href="/dashboard">
-                            <Home />
-                            <span>Dashboard</span>
-                        </Link>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                     <Link href="/dashboard/guide/personal">
                         <UserIcon />
@@ -206,6 +198,14 @@ export function AppSidebar() {
                     <Link href="/dashboard/departments">
                         <Building />
                         <span>Departments</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/guides-list">
+                        <GraduationCap />
+                        <span>Guides Directory</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
