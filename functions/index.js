@@ -1,3 +1,4 @@
+
 /**
  * ✅ DU-TTES Firebase Cloud Functions
  * Auto-Analytics + Immutable Logging
@@ -45,3 +46,7 @@ exports.logUserUpdate = functions.firestore
     const after = change.after.exists ? change.after.data() : {};
     await createActivityLog("user_profile_changed", { before, after }, context.params.userId);
   });
+
+// 📧 Email Notifications
+const { onThesisUpdateSendEmails } = require("./emailNotifications.js");
+exports.onThesisUpdateSendEmails = onThesisUpdateSendEmails;
