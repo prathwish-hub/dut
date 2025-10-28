@@ -32,9 +32,8 @@ export function AppSidebar() {
   const isScholar = currentUser?.role === 'Scholar';
   const isGuide = currentUser?.role === 'Guide';
   const isRegistrarOrVC = currentUser?.role === 'Registrar' || currentUser?.role === 'VC';
-  const isResearchEvaluator = currentUser?.role === 'ResearchEvaluator';
 
-  const mainDashboardLink = isResearchEvaluator ? "/dashboard/research-evaluator" : "/dashboard";
+  const mainDashboardLink = "/dashboard";
 
   return (
     <>
@@ -230,67 +229,6 @@ export function AppSidebar() {
                     <Link href="/dashboard/examiners">
                         <UserIcon />
                         <span>Examiners</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </>
-          )}
-
-          {isResearchEvaluator && (
-            <>
-              <SidebarMenuItem>
-                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/research-evaluator/assigned-theses">
-                        <BookCopy />
-                        <span>Assigned Theses</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/research-evaluator/evaluation-panel">
-                        <FileCheck />
-                        <span>Evaluation Panel</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/research-evaluator/scholars">
-                        <Users />
-                        <span>My Scholars</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-               <SidebarMenuItem>
-                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/research-evaluator/all-scholars">
-                        <Users />
-                        <span>All Scholars</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/research-evaluator/guides">
-                        <GraduationCap />
-                        <span>Guides</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/research-evaluator/registrar-notes">
-                        <MessageSquare />
-                        <span>Registrar Notes</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                    <Link href="/dashboard/research-evaluator/analytics">
-                        <BarChart />
-                        <span>Analytics</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

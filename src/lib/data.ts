@@ -5,7 +5,6 @@ export const users: User[] = [
   { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user2/40/40' },
   { id: 'user-3', name: 'Mr. Rajesh Kumar', role: 'Registrar', avatarUrl: 'https://picsum.photos/seed/user3/40/40', email: 'registrar@davangere.edu' },
   { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40' },
-  { id: 'user-5', name: 'Dr. Meera Nair', role: 'ResearchEvaluator', avatarUrl: 'https://picsum.photos/seed/user5/40/40', email: 'meera.nair@davangere.edu' },
 ];
 
 export const examiners: Examiner[] = [
@@ -33,7 +32,6 @@ export const theses: Thesis[] = [
     guide: users[1],
     abstract: 'This thesis explores the application of advanced artificial intelligence algorithms to enhance the efficiency and precision of agricultural drones for crop monitoring and management.',
     milestone: 'Synopsis',
-    assignedEvaluatorId: 'user-5',
     thesisURL: '/mock-thesis-1.pdf',
     plagiarismReportURL: '/mock-plagiarism-1.pdf'
   },
@@ -48,7 +46,6 @@ export const theses: Thesis[] = [
     guide: users[1],
     abstract: 'An in-depth study into the genetic markers and pathways that contribute to drought resistance in various cultivars of maize, aiming to inform breeding programs.',
     milestone: 'Final',
-    assignedEvaluatorId: 'user-5',
     thesisURL: '/mock-thesis-2.pdf',
     plagiarismReportURL: '/mock-plagiarism-2.pdf'
   },
@@ -65,7 +62,6 @@ export const theses: Thesis[] = [
     milestone: 'Viva',
     internalExaminer: examiners[4],
     externalExaminer: examiners[5],
-    assignedEvaluatorId: 'user-5',
     thesisURL: '/mock-thesis-3.pdf',
     plagiarismReportURL: '/mock-plagiarism-3.pdf'
   },

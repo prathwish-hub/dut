@@ -43,11 +43,7 @@ export default function LoginPage() {
         title: 'Login Successful',
         description: `Welcome, ${selectedUser.name}!`,
       });
-      if (selectedUser.role === 'ResearchEvaluator') {
-        router.push('/dashboard/research-evaluator');
-      } else {
-        router.push('/dashboard');
-      }
+      router.push('/dashboard');
     } else {
       toast({
         variant: 'destructive',

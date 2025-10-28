@@ -39,7 +39,6 @@ export type Thesis = {
   milestone: ThesisMilestone;
   internalExaminer?: Examiner;
   externalExaminer?: Examiner;
-  assignedEvaluatorId?: string;
   thesisURL?: string;
   plagiarismReportURL?: string;
 };
@@ -47,7 +46,7 @@ export type Thesis = {
 export type User = {
   id: string;
   name: string;
-  role: 'Scholar' | 'Guide' | 'Registrar' | 'VC' | 'ResearchEvaluator';
+  role: 'Scholar' | 'Guide' | 'Registrar' | 'VC';
   avatarUrl: string;
   email?: string;
 };
