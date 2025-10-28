@@ -9,7 +9,7 @@ import {
     SidebarMenuButton,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Bell, BookCopy, GraduationCap, Home, Settings, User as UserIcon, BarChart, FileUp, Users, Milestone, Building, Brain, Lightbulb, BookOpen, FolderKanban } from 'lucide-react';
+import { Bell, BookCopy, GraduationCap, Home, Settings, User as UserIcon, BarChart, FileUp, Users, Milestone, Building, Brain, Lightbulb, BookOpen, FolderKanban, FileCheck, MessageSquare } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
@@ -31,6 +31,9 @@ export function AppSidebar() {
   const isScholar = currentUser?.role === 'Scholar';
   const isGuide = currentUser?.role === 'Guide';
   const isRegistrarOrVC = currentUser?.role === 'Registrar' || currentUser?.role === 'VC';
+  const isResearchEvaluator = currentUser?.role === 'ResearchEvaluator';
+
+  const mainDashboardLink = isResearchEvaluator ? "/dashboard/research-evaluator" : "/dashboard";
 
   return (
     <>
@@ -47,7 +50,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-                <Link href="/dashboard">
+                <Link href={mainDashboardLink}>
                     <Home />
                     <span>Dashboard</span>
                 </Link>
@@ -119,7 +122,7 @@ export function AppSidebar() {
 
           {isGuide && (
             <>
-              <SidebarMenuItem>
+                <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                     <Link href="/dashboard/guide/personal">
                         <UserIcon />
@@ -194,6 +197,59 @@ export function AppSidebar() {
                     <Link href="/dashboard/examiners">
                         <UserIcon />
                         <span>Examiners</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </>
+          )}
+
+          {isResearchEvaluator && (
+            <>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/research-evaluator/assigned-theses">
+                        <BookCopy />
+                        <span>Assigned Theses</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/research-evaluator/evaluation-panel">
+                        <FileCheck />
+                        <span>Evaluation Panel</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/research-evaluator/scholars">
+                        <Users />
+                        <span>Scholars</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/research-evaluator/guides">
+                        <GraduationCap />
+                        <span>Guides</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/research-evaluator/registrar-notes">
+                        <MessageSquare />
+                        <span>Registrar Notes</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/research-evaluator/analytics">
+                        <BarChart />
+                        <span>Analytics</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

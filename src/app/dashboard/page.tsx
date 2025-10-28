@@ -20,6 +20,7 @@ export default function DashboardPage() {
   const [scholarActivity, setScholarActivity] = useState<Activity[]>([]);
   const [guideTheses, setGuideTheses] = useState<Thesis[]>([]);
   const [guideActivity, setGuideActivity] = useState<Activity[]>([]);
+  const [evaluatorTheses, setEvaluatorTheses] = useState<Thesis[]>([]);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('currentUser');
@@ -40,6 +41,9 @@ export default function DashboardPage() {
         const guideScholarNames = theses.map(t => t.scholar.name);
         const activity = activityLog.filter(a => guideScholarNames.includes(a.user.name));
         setGuideActivity(activity.slice(0, 5));
+      } else if (user.role === 'ResearchEvaluator') {
+        const theses = allTheses.filter(t => t.assignedEvaluatorId === user.id);
+        setEvaluatorTheses(theses);
       }
     }
   }, []);
@@ -286,6 +290,68 @@ export default function DashboardPage() {
             <RecentSubmissions />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (currentUser.role === 'ResearchEvaluator') {
+    const pendingEvaluations = evaluatorTheses.filter(t => t.status === 'With Evaluator').length;
+    const completedEvaluations = evaluatorTheses.filter(t => t.status === 'Evaluation Completed').length;
+    const approvedByVC = evaluatorTheses.filter(t => t.status === 'Approved').length;
+
+    return (
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Evaluator Overview</h1>
+          <p className="text-muted-foreground">Welcome, {currentUser.name}. Here's your evaluation summary.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Theses Assigned</CardTitle>
+              <BookOpen className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{evaluatorTheses.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Evaluations</CardTitle>
+              <Hourglass className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{pendingEvaluations}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Completed Evaluations</CardTitle>
+              <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{completedEvaluations}</div>
+            </CardContent>
+          </Card>
+           <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Approved by VC</CardTitle>
+              <GraduationCap className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{approvedByVC}</div>
+            </CardContent>
+          </Card>
+        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Thesis Status Progress</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">Status progress graph will be shown here.</p>
+            {/* Placeholder for status progress graph */}
+          </CardContent>
+        </Card>
       </div>
     );
   }

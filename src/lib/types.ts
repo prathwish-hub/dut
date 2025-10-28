@@ -6,7 +6,9 @@ export type ThesisStatus =
   | 'Approved'
   | 'Rejected'
   | 'Examiners Assigned'
-  | 'Evaluation Pending';
+  | 'Evaluation Pending'
+  | 'With Evaluator'
+  | 'Evaluation Completed';
 
 export type ThesisMilestone = 'Proposal' | 'Synopsis' | 'Final' | 'Viva';
 
@@ -34,12 +36,13 @@ export type Thesis = {
   milestone: ThesisMilestone;
   internalExaminer?: Examiner;
   externalExaminer?: Examiner;
+  assignedEvaluatorId?: string;
 };
 
 export type User = {
   id: string;
   name: string;
-  role: 'Scholar' | 'Guide' | 'Registrar' | 'VC';
+  role: 'Scholar' | 'Guide' | 'Registrar' | 'VC' | 'ResearchEvaluator';
   avatarUrl: string;
   email?: string;
 };

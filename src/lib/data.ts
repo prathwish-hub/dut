@@ -5,6 +5,7 @@ export const users: User[] = [
   { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user2/40/40' },
   { id: 'user-3', name: 'Mr. Rajesh Kumar', role: 'Registrar', avatarUrl: 'https://picsum.photos/seed/user3/40/40', email: 'registrar@davangere.edu' },
   { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40' },
+  { id: 'user-5', name: 'Dr. Meera Nair', role: 'ResearchEvaluator', avatarUrl: 'https://picsum.photos/seed/user5/40/40', email: 'meera.nair@davangere.edu' },
 ];
 
 export const examiners: Examiner[] = [
@@ -26,31 +27,33 @@ export const theses: Thesis[] = [
     title: 'Advanced AI in Agricultural Drone Technology',
     scholar: { name: 'Aarav Sharma', avatarUrl: 'https://picsum.photos/seed/scholar1/40/40' },
     department: 'Computer Science',
-    status: 'With Registrar',
+    status: 'With Evaluator',
     submissionDate: '2023-10-26',
     plagiarismScore: 12,
     guide: users[1],
     abstract: 'This thesis explores the application of advanced artificial intelligence algorithms to enhance the efficiency and precision of agricultural drones for crop monitoring and management.',
     milestone: 'Synopsis',
+    assignedEvaluatorId: 'user-5'
   },
   {
     id: 'thesis-002',
     title: 'The Genetic Basis of Drought Resistance in Maize',
     scholar: { name: 'Bhavna Gupta', avatarUrl: 'https://picsum.photos/seed/scholar2/40/40' },
     department: 'Biotechnology',
-    status: 'With Registrar',
+    status: 'With Evaluator',
     submissionDate: '2023-10-22',
     plagiarismScore: 8,
     guide: users[1],
     abstract: 'An in-depth study into the genetic markers and pathways that contribute to drought resistance in various cultivars of maize, aiming to inform breeding programs.',
     milestone: 'Final',
+    assignedEvaluatorId: 'user-5'
   },
   {
     id: 'thesis-003',
     title: 'Post-Colonial Narratives in Modern Indian Literature',
     scholar: { name: 'Chetan Reddy', avatarUrl: 'https://picsum.photos/seed/scholar3/40/40' },
     department: 'English',
-    status: 'Examiners Assigned',
+    status: 'Evaluation Completed',
     submissionDate: '2023-09-15',
     plagiarismScore: 5,
     guide: users[1],
@@ -58,6 +61,7 @@ export const theses: Thesis[] = [
     milestone: 'Viva',
     internalExaminer: examiners[4],
     externalExaminer: examiners[5],
+    assignedEvaluatorId: 'user-5'
   },
   {
     id: 'thesis-004',
