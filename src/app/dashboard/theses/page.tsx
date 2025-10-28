@@ -28,21 +28,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowUpDown, BookOpen, CheckCircle, Clock, Search, XCircle, Send, ShieldCheck, FileCheck } from 'lucide-react';
+import { ArrowUpDown, BookOpen, CheckCircle, Clock, Search, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 const statusOptions: ThesisStatus[] = [
   'Submitted',
   'With Guide',
-  'Approved by Guide',
-  'Rejected by Guide',
   'With Registrar',
-  'Approved by Registrar',
-  'Rejected by Registrar',
-  'Sent to VC',
-  'With VC',
-  'Approved by VC',
   'Approved',
   'Rejected',
   'Examiners Assigned',
@@ -79,11 +72,7 @@ export default function ThesesPage() {
     if (currentUser.role === 'Guide') {
       return allTheses.filter(thesis => thesis.guide.id === currentUser.id);
     }
-    if (currentUser.role === 'Registrar' || currentUser.role === 'VC') {
-      return allTheses.filter(thesis => 
-        ['Approved by Guide', 'With Registrar', 'Sent to VC', 'Approved by VC', 'Rejected by Registrar', 'Approved by Registrar'].includes(thesis.status)
-      );
-    }
+    // For Registrar and VC, show all theses
     return allTheses;
   }, [currentUser]);
 
@@ -126,24 +115,14 @@ export default function ThesesPage() {
     return filtered;
   }, [searchTerm, statusFilter, departmentFilter, sortKey, sortDirection, relevantTheses]);
 
-  const guideStats = useMemo(() => {
-    if (currentUser?.role !== 'Guide') return null;
+  const stats = useMemo(() => {
+    if (!currentUser) return null;
     const theses = relevantTheses;
     const total = theses.length;
     const pending = theses.filter(t => t.status === 'With Guide').length;
     const approved = theses.filter(t => t.status === 'Approved').length;
     const rejected = theses.filter(t => t.status === 'Rejected').length;
     return { total, pending, approved, rejected };
-  }, [currentUser, relevantTheses]);
-
-  const registrarStats = useMemo(() => {
-    if (currentUser?.role !== 'Registrar') return null;
-    const theses = relevantTheses;
-    const pendingReview = theses.filter(t => t.status === 'Approved by Guide').length;
-    const underRegistrarReview = theses.filter(t => t.status === 'With Registrar').length;
-    const sentToVC = theses.filter(t => t.status === 'Sent to VC').length;
-    const approvedByVC = theses.filter(t => t.status === 'Approved by VC').length;
-    return { pendingReview, underRegistrarReview, sentToVC, approvedByVC };
   }, [currentUser, relevantTheses]);
 
   const handleSort = (key: SortKey) => {
@@ -158,13 +137,8 @@ export default function ThesesPage() {
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case 'Approved':
-      case 'Approved by Guide':
-      case 'Approved by Registrar':
-      case 'Approved by VC':
         return 'default';
       case 'Rejected':
-      case 'Rejected by Guide':
-      case 'Rejected by Registrar':
         return 'destructive';
       default:
         return 'secondary';
@@ -189,17 +163,13 @@ export default function ThesesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          {currentUser?.role === 'Registrar' ? 'Thesis Review & Routing' : 'Thesis Submissions'}
-        </h1>
+        <h1 className="text-3xl font-bold tracking-tight">Thesis Submissions</h1>
         <p className="text-muted-foreground">
-          {currentUser?.role === 'Guide' ? 'Browse and manage submissions from your scholars.' :
-           currentUser?.role === 'Registrar' ? 'Manage all submitted theses forwarded by guides for administrative review and approval.' :
-           'Browse and manage all thesis submissions.'}
+          {currentUser?.role === 'Guide' ? 'Browse and manage submissions from your scholars.' : 'Browse and manage all thesis submissions.'}
         </p>
       </div>
 
-       {guideStats && (
+       {currentUser?.role === 'Guide' && stats && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -207,7 +177,7 @@ export default function ThesesPage() {
               <BookOpen className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{guideStats.total}</div>
+              <div className="text-2xl font-bold">{stats.total}</div>
             </CardContent>
           </Card>
           <Card>
@@ -216,7 +186,7 @@ export default function ThesesPage() {
               <Clock className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{guideStats.pending}</div>
+              <div className="text-2xl font-bold">{stats.pending}</div>
             </CardContent>
           </Card>
           <Card>
@@ -225,7 +195,7 @@ export default function ThesesPage() {
               <CheckCircle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{guideStats.approved}</div>
+              <div className="text-2xl font-bold">{stats.approved}</div>
             </CardContent>
           </Card>
           <Card>
@@ -234,50 +204,9 @@ export default function ThesesPage() {
               <XCircle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{guideStats.rejected}</div>
+              <div className="text-2xl font-bold">{stats.rejected}</div>
             </CardContent>
           </Card>
-        </div>
-      )}
-
-      {registrarStats && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Review</CardTitle>
-                <Clock className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                <div className="text-2xl font-bold">{registrarStats.pendingReview}</div>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Under Registrar Review</CardTitle>
-                <FileCheck className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                <div className="text-2xl font-bold">{registrarStats.underRegistrarReview}</div>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Sent to VC</CardTitle>
-                <Send className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                <div className="text-2xl font-bold">{registrarStats.sentToVC}</div>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Approved by VC</CardTitle>
-                <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                <div className="text-2xl font-bold">{registrarStats.approvedByVC}</div>
-                </CardContent>
-            </Card>
         </div>
       )}
 
@@ -341,7 +270,6 @@ export default function ThesesPage() {
                     {getSortIcon('submissionDate')}
                   </Button>
                 </TableHead>
-                {currentUser?.role === 'Registrar' && <TableHead>Actions</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -365,23 +293,11 @@ export default function ThesesPage() {
                     </Badge>
                   </TableCell>
                   <TableCell>{new Date(thesis.submissionDate).toLocaleDateString()}</TableCell>
-                  {currentUser?.role === 'Registrar' && (
-                    <TableCell>
-                        <div className="flex gap-1">
-                            <Button variant="ghost" size="icon" asChild>
-                                <Link href={`/dashboard/theses/${thesis.id}`}><Search className="h-4 w-4" /></Link>
-                            </Button>
-                             <Button variant="ghost" size="icon"><CheckCircle className="h-4 w-4 text-green-600" /></Button>
-                             <Button variant="ghost" size="icon"><Send className="h-4 w-4 text-blue-600" /></Button>
-                             <Button variant="ghost" size="icon"><XCircle className="h-4 w-4 text-red-600" /></Button>
-                        </div>
-                    </TableCell>
-                  )}
                 </TableRow>
               ))}
-              {filteredAndSortedTheses.length === 0 && (
+               {filteredAndSortedTheses.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={currentUser?.role === 'Registrar' ? 7 : 6} className="h-24 text-center">
+                    <TableCell colSpan={currentUser?.role !== 'Guide' ? 6 : 5} className="h-24 text-center">
                         No theses found.
                     </TableCell>
                 </TableRow>

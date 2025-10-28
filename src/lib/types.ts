@@ -2,20 +2,15 @@
 export type ThesisStatus =
   | 'Submitted'
   | 'With Guide'
-  | 'Approved by Guide'
-  | 'Rejected by Guide'
   | 'With Registrar'
-  | 'Approved by Registrar'
-  | 'Rejected by Registrar'
-  | 'Sent to VC'
-  | 'With VC'
-  | 'Approved by VC'
   | 'Approved'
   | 'Rejected'
   | 'Examiners Assigned'
   | 'Evaluation Pending'
   | 'With Evaluator'
-  | 'Evaluation Completed';
+  | 'Evaluation Completed'
+  | 'With VC'
+  ;
 
 export type ThesisMilestone = 'Proposal' | 'Synopsis' | 'Final' | 'Viva';
 
@@ -44,12 +39,6 @@ export type Thesis = {
   internalExaminer?: Examiner;
   externalExaminer?: Examiner;
   assignedEvaluatorId?: string;
-  guideApprovalDate?: string;
-  registrarApprovalDate?: string;
-  sentToVcDate?: string;
-  vcApprovalDate?: string;
-  guideRemarks?: string;
-  registrarRemarks?: string;
 };
 
 export type User = {
