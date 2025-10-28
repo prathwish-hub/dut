@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -98,7 +97,7 @@ export default function DepartmentsPage() {
       </Accordion>
 
       {selectedDept && (
-        <Card className="border-2 border-blue-500 mt-8">
+        <Card className="border-2 border-primary mt-8">
           <CardHeader>
             <CardTitle className="text-xl font-bold">{selectedDept.name}</CardTitle>
           </CardHeader>
