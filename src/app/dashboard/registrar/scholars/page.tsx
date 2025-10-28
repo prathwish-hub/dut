@@ -55,7 +55,7 @@ const scholars = allUsers.filter(u => u.role === 'Scholar').map((u, i) => ({
   ...u,
   prn: `PRN2023${i.toString().padStart(3, '0')}`,
   trn: `TRN2023${i.toString().padStart(3, '0')}`,
-  isVerified: i % 2 === 0,
+  isVerified: i % 2 === 0, // Mocking verification status
   joinedYear: 2023,
   thesis: theses.find(t => t.scholar.name === u.name)
 }));
@@ -213,7 +213,7 @@ export default function ScholarsDirectoryPage() {
         <Card>
           <CardHeader>
             <CardTitle>All Scholars</CardTitle>
-            <CardDescription>A list of all verified scholars registered in the system.</CardDescription>
+            <CardDescription>A list of all scholars registered in the system.</CardDescription>
           </CardHeader>
           <CardContent>
               <div className="flex items-center py-4">
