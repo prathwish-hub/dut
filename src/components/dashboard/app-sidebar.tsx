@@ -119,6 +119,14 @@ export function AppSidebar() {
 
           {isGuide && (
             <>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/guide/personal">
+                        <UserIcon />
+                        <span>Personal</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
                <SidebarMenuItem>
                  <SidebarMenuButton asChild>
                     <Link href="/dashboard/theses">
@@ -149,14 +157,6 @@ export function AppSidebar() {
                     <FolderKanban />
                     <span>Assignments</span>
                   </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                    <Link href="/dashboard/guide/personal">
-                        <UserIcon />
-                        <span>Personal</span>
-                    </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </>
