@@ -42,15 +42,15 @@ service cloud.firestore {
       function isOwner(scholarId) {
         return isSignedIn() && request.auth.uid == scholarId;
       }
-      //function isExistingOwner(scholarId) {
-      //  return isSignedIn() && request.auth.uid == resource.data.uid;
-      //}
+      function isExistingOwner(scholarId) {
+        return existsAfter(/databases/$(database)/documents/scholars/$(scholarId)) && isSignedIn() && request.auth.uid == scholarId;
+      }
 
       allow get: if isOwner(scholarId);
       allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == scholarId;
-      allow update: if isOwner(scholarId);
-      allow delete: if isOwner(scholarId);
+      allow create: if isOwner(scholarId);
+      allow update: if isExistingOwner(scholarId);
+      allow delete: if isExistingOwner(scholarId);
     }
 
     /**
@@ -71,15 +71,15 @@ service cloud.firestore {
       function isOwner(guideId) {
         return isSignedIn() && request.auth.uid == guideId;
       }
-      //function isExistingOwner(guideId) {
-      //  return isSignedIn() && request.auth.uid == resource.data.uid;
-      //}
+      function isExistingOwner(guideId) {
+        return existsAfter(/databases/$(database)/documents/guides/$(guideId)) && isSignedIn() && request.auth.uid == guideId;
+      }
 
       allow get: if isOwner(guideId);
       allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == guideId;
-      allow update: if isOwner(guideId);
-      allow delete: if isOwner(guideId);
+      allow create: if isOwner(guideId);
+      allow update: if isExistingOwner(guideId);
+      allow delete: if isExistingOwner(guideId);
     }
 
     /**
@@ -99,19 +99,19 @@ service cloud.firestore {
       function isSignedIn() {
         return request.auth != null;
       }
-      //function isOwner(thesisId) {
-      //  return isSignedIn() && request.auth.uid == resource.data.authorId;
-      //}
-      //function isExistingOwner(thesisId) {
-      //  return isOwner(thesisId) && resource.data != null;
-      //}
+      function isOwner(authorId) {
+        return isSignedIn() && request.auth.uid == request.resource.data.authorId;
+      }
+      function isExistingOwner(authorId) {
+        return isSignedIn() && request.auth.uid == resource.data.authorId;
+      }
 
       allow get: if true;
       allow list: if true;
 
       allow create: if isSignedIn(); // TODO: Add ownership field check once the schema is updated with an ownership field.
-      allow update: if isSignedIn() && request.resource.data.authorId == request.auth.uid; // TODO: Add owner validation once the schema is updated with an ownership field.
-      allow delete: if isSignedIn() && request.resource.data.authorId == request.auth.uid; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if isSignedIn(); // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if isSignedIn(); // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
@@ -132,15 +132,15 @@ service cloud.firestore {
       function isOwner(evalId) {
         return isSignedIn() && request.auth.uid == evalId;
       }
-      //function isExistingOwner(evalId) {
-      //  return isSignedIn() && request.auth.uid == resource.data.uid;
-      //}
+      function isExistingOwner(evalId) {
+        return existsAfter(/databases/$(database)/documents/evaluations/$(evalId)) && isSignedIn() && request.auth.uid == evalId;
+      }
 
       allow get: if isOwner(evalId);
       allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == evalId;
-      allow update: if isOwner(evalId);
-      allow delete: if isOwner(evalId);
+      allow create: if isOwner(evalId);
+      allow update: if isExistingOwner(evalId);
+      allow delete: if isExistingOwner(evalId);
     }
 
     /**
@@ -161,15 +161,15 @@ service cloud.firestore {
       function isOwner(logId) {
         return isSignedIn() && request.auth.uid == logId;
       }
-      //function isExistingOwner(logId) {
-      //  return isSignedIn() && request.auth.uid == resource.data.uid;
-      //}
+      function isExistingOwner(logId) {
+        return existsAfter(/databases/$(database)/documents/activityLogs/$(logId)) && isSignedIn() && request.auth.uid == logId;
+      }
 
       allow get: if isOwner(logId);
       allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == logId;
-      allow update: if isOwner(logId);
-      allow delete: if isOwner(logId);
+      allow create: if isOwner(logId);
+      allow update: if isExistingOwner(logId);
+      allow delete: if isExistingOwner(logId);
     }
 
     /**
