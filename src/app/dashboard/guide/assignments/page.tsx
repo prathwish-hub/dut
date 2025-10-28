@@ -5,7 +5,6 @@ import { useState, useMemo, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { motion } from 'framer-motion';
 import {
   Card,
   CardContent,
@@ -25,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, Loader2, Save, FolderKanban, Calendar as CalendarIcon, Upload, Filter, Search } from 'lucide-react';
+import { PlusCircle, Loader2, Save, FolderKanban, Calendar as CalendarIcon, Upload, Filter, Search, Check, ChevronsUpDown, FileText, MessageSquare } from 'lucide-react';
 import type { User as UserType } from '@/lib/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
@@ -50,9 +49,14 @@ import {
     DialogClose,
 } from '@/components/ui/dialog';
 import { users, theses } from '@/lib/data'; // Mock data
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { cn } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import Link from 'next/link';
 
 const assignmentSchema = z.object({
-  scholarId: z.string().min(1, "Please select a scholar."),
+  scholarIds: z.array(z.string()).min(1, "Please select at least one scholar."),
   title: z.string().min(3, "Title must be at least 3 characters long."),
   description: z.string().optional(),
   type: z.string().min(1, "Please select an assignment type."),
@@ -65,10 +69,12 @@ type AssignmentForm = z.infer<typeof assignmentSchema>;
 const assignmentTypes = ["Proposal Review", "Draft Evaluation", "Viva Prep", "Research Log"];
 
 const mockAssignments = [
-    { id: 'assign1', title: 'Literature Review Chapter 1', scholar: 'Aarav Sharma', type: 'Draft Evaluation', dueDate: '2024-09-15', status: 'Submitted' },
-    { id: 'assign2', title: 'Prepare Viva Presentation', scholar: 'Bhavna Gupta', type: 'Viva Prep', dueDate: '2024-09-20', status: 'Assigned' },
-    { id: 'assign3', title: 'Final Proposal Draft', scholar: 'Chetan Reddy', type: 'Proposal Review', dueDate: '2024-08-30', status: 'Approved' },
+    { id: 'assign1', title: 'Literature Review Chapter 1', scholar: 'Aarav Sharma', scholarId: 'user-1', type: 'Draft Evaluation', dueDate: '2024-09-15', status: 'Submitted', scholarRemarks: 'Completed the initial draft. Looking forward to feedback.', scholarFileURL: '/mock-files/lit-review.pdf' },
+    { id: 'assign2', title: 'Prepare Viva Presentation', scholar: 'Bhavna Gupta', scholarId: 'user-2', type: 'Viva Prep', dueDate: '2024-09-20', status: 'Assigned', scholarRemarks: '', scholarFileURL: '' },
+    { id: 'assign3', title: 'Final Proposal Draft', scholar: 'Chetan Reddy', scholarId: 'user-3', type: 'Proposal Review', dueDate: '2024-08-30', status: 'Approved', scholarRemarks: 'Incorporated all feedback. Ready for review.', scholarFileURL: '/mock-files/proposal.pdf' },
 ];
+
+type Assignment = typeof mockAssignments[0];
 
 
 export default function GuideAssignmentsPage() {
@@ -76,6 +82,7 @@ export default function GuideAssignmentsPage() {
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [open, setOpen] = useState(false);
+  const [viewedAssignment, setViewedAssignment] = useState<Assignment | null>(null);
   
   const [assignments, setAssignments] = useState(mockAssignments);
   const [searchTerm, setSearchTerm] = useState('');
@@ -86,9 +93,12 @@ export default function GuideAssignmentsPage() {
     handleSubmit,
     reset,
     formState: { errors },
+    setValue,
+    watch,
   } = useForm<AssignmentForm>({
     resolver: zodResolver(assignmentSchema),
     defaultValues: {
+      scholarIds: [],
       title: '',
       description: '',
     },
@@ -118,33 +128,36 @@ export default function GuideAssignmentsPage() {
     setIsSaving(true);
     console.log('New Assignment:', data);
 
-    const scholarName = myScholars.find(s => s.name === data.scholarId)?.name || 'Unknown Scholar';
+    const newAssignments = data.scholarIds.map(scholarId => {
+      const scholarName = myScholars.find(s => s.name === scholarId)?.name || 'Unknown Scholar';
+      return {
+          id: `assign-${Date.now()}-${scholarId}`,
+          title: data.title,
+          scholar: scholarName,
+          scholarId,
+          type: data.type,
+          dueDate: format(data.dueDate, 'yyyy-MM-dd'),
+          status: 'Assigned',
+          scholarRemarks: '',
+          scholarFileURL: ''
+      }
+    });
 
     setTimeout(() => {
-      setAssignments(prev => [
-          {
-              id: `assign-${Date.now()}`,
-              title: data.title,
-              scholar: scholarName,
-              type: data.type,
-              dueDate: format(data.dueDate, 'yyyy-MM-dd'),
-              status: 'Assigned'
-          },
-          ...prev
-      ]);
+      setAssignments(prev => [...newAssignments, ...prev]);
       setIsSaving(false);
       setOpen(false);
       reset();
       toast({
-        title: 'Assignment Created!',
-        description: `Successfully assigned "${data.title}" to the scholar.`,
+        title: 'Assignments Created!',
+        description: `Successfully assigned "${data.title}" to ${data.scholarIds.length} scholar(s).`,
       });
     }, 1500);
   };
   
   const getBadgeVariant = (status: string) => {
     switch (status) {
-      case 'Approved': return 'success' as any; // Assuming you have a success variant
+      case 'Approved': return 'success' as any;
       case 'Submitted': return 'default';
       case 'Rejected': return 'destructive';
       case 'Reviewed': return 'outline';
@@ -153,6 +166,8 @@ export default function GuideAssignmentsPage() {
         return 'secondary';
     }
   };
+  
+  const watchedScholarIds = watch('scholarIds') || [];
 
   return (
     <div className="space-y-8">
@@ -171,20 +186,80 @@ export default function GuideAssignmentsPage() {
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <DialogHeader>
                         <DialogTitle>Create New Assignment</DialogTitle>
-                        <DialogDescription>Assign a new task to one of your scholars.</DialogDescription>
+                        <DialogDescription>Assign a new task to one or more scholars.</DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="scholarId">Scholar</Label>
-                            <Controller name="scholarId" control={control} render={({ field }) => (
-                                <Select onValueChange={field.onChange} value={field.value}>
-                                    <SelectTrigger><SelectValue placeholder="Select a scholar" /></SelectTrigger>
-                                    <SelectContent>
-                                        {myScholars.map(s => <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                            )} />
-                            {errors.scholarId && <p className="text-sm text-destructive">{errors.scholarId.message}</p>}
+                         <div className="space-y-2">
+                            <Label htmlFor="scholarIds">Scholars</Label>
+                            <Controller
+                                name="scholarIds"
+                                control={control}
+                                render={({ field }) => (
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                variant="outline"
+                                                role="combobox"
+                                                className="w-full justify-between"
+                                            >
+                                                {watchedScholarIds.length > 0 ? `${watchedScholarIds.length} scholar(s) selected` : "Select scholar(s)..."}
+                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                            <Command>
+                                                <CommandInput placeholder="Search scholars..." />
+                                                <CommandEmpty>No scholars found.</CommandEmpty>
+                                                <CommandGroup>
+                                                    <ScrollArea className="h-48">
+                                                        <CommandItem
+                                                          onSelect={() => {
+                                                            const allScholarNames = myScholars.map(s => s.name);
+                                                            if (watchedScholarIds.length === allScholarNames.length) {
+                                                              setValue('scholarIds', []);
+                                                            } else {
+                                                              setValue('scholarIds', allScholarNames);
+                                                            }
+                                                          }}
+                                                        >
+                                                          <Checkbox
+                                                            className="mr-2"
+                                                            checked={watchedScholarIds.length > 0 && watchedScholarIds.length === myScholars.length}
+                                                            onCheckedChange={(checked) => {
+                                                              const allScholarNames = myScholars.map(s => s.name);
+                                                              return checked ? setValue('scholarIds', allScholarNames) : setValue('scholarIds', []);
+                                                            }}
+                                                          />
+                                                          Select All
+                                                        </CommandItem>
+                                                        {myScholars.map(scholar => (
+                                                            <CommandItem
+                                                                key={scholar.name}
+                                                                value={scholar.name}
+                                                                onSelect={() => {
+                                                                    const selected = watchedScholarIds.includes(scholar.name);
+                                                                    if (selected) {
+                                                                        setValue('scholarIds', watchedScholarIds.filter(id => id !== scholar.name));
+                                                                    } else {
+                                                                        setValue('scholarIds', [...watchedScholarIds, scholar.name]);
+                                                                    }
+                                                                }}
+                                                            >
+                                                                <Checkbox
+                                                                  className="mr-2"
+                                                                  checked={watchedScholarIds.includes(scholar.name)}
+                                                                />
+                                                                {scholar.name}
+                                                            </CommandItem>
+                                                        ))}
+                                                    </ScrollArea>
+                                                </CommandGroup>
+                                            </Command>
+                                        </PopoverContent>
+                                    </Popover>
+                                )}
+                            />
+                            {errors.scholarIds && <p className="text-sm text-destructive">{errors.scholarIds.message}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="title">Title</Label>
@@ -232,7 +307,7 @@ export default function GuideAssignmentsPage() {
                     <DialogFooter>
                         <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
                         <Button type="submit" disabled={isSaving}>
-                            {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : <><Save className="mr-2 h-4 w-4" /> Save Assignment</>}
+                            {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Assigning...</> : <><Save className="mr-2 h-4 w-4" /> Assign</>}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -289,7 +364,7 @@ export default function GuideAssignmentsPage() {
                             <TableCell>{format(new Date(assignment.dueDate), 'PPP')}</TableCell>
                             <TableCell><Badge variant={getBadgeVariant(assignment.status)}>{assignment.status}</Badge></TableCell>
                             <TableCell>
-                                <Button variant="ghost" size="sm">View Details</Button>
+                                <Button variant="ghost" size="sm" onClick={() => setViewedAssignment(assignment)}>View Details</Button>
                             </TableCell>
                         </TableRow>
                     ))}
@@ -302,6 +377,45 @@ export default function GuideAssignmentsPage() {
             </Table>
         </CardContent>
       </Card>
+      
+      <Dialog open={!!viewedAssignment} onOpenChange={(isOpen) => !isOpen && setViewedAssignment(null)}>
+        <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle>{viewedAssignment?.title}</DialogTitle>
+                <DialogDescription>
+                    Assignment for <span className="font-semibold">{viewedAssignment?.scholar}</span> - Due on {viewedAssignment && format(new Date(viewedAssignment.dueDate), 'PPP')}
+                </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+                {viewedAssignment?.scholarRemarks && (
+                    <div className="space-y-2">
+                        <h4 className="font-semibold flex items-center gap-2 text-sm"><MessageSquare className="h-4 w-4" /> Scholar's Remarks</h4>
+                        <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md">{viewedAssignment.scholarRemarks}</p>
+                    </div>
+                )}
+                 {viewedAssignment?.scholarFileURL ? (
+                    <div className="space-y-2">
+                        <h4 className="font-semibold flex items-center gap-2 text-sm"><FileText className="h-4 w-4" /> Submitted File</h4>
+                        <Button variant="outline" asChild>
+                            <Link href={viewedAssignment.scholarFileURL} target="_blank" download>
+                                Download Submission
+                            </Link>
+                        </Button>
+                    </div>
+                ): (
+                     <div className="text-sm text-muted-foreground text-center py-4">
+                        Scholar has not submitted a file yet.
+                    </div>
+                )}
+            </div>
+             <DialogFooter>
+                <Button variant="secondary" onClick={() => setViewedAssignment(null)}>Close</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
+
+    
