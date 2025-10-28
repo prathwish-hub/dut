@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { User, Thesis, Activity } from '@/lib/types';
+import type { User, Thesis, Activity, ThesisStatus } from '@/lib/types';
 import { users, theses as allTheses, activityLog } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -59,14 +59,26 @@ export default function DashboardPage() {
 
   const getBadgeVariant = (status: string) => {
     switch (status) {
-      case 'Approved':
       case 'Awarded':
         return 'success' as any;
       case 'Rejected':
         return 'destructive';
-      default:
+      case 'Under Review':
         return 'secondary';
+      default:
+        return 'outline';
     }
+  };
+
+  const getScholarStatus = (status: ThesisStatus): { text: string, variant: any } => {
+    const finalStatuses: ThesisStatus[] = ['Awarded', 'Rejected'];
+    if (finalStatuses.includes(status)) {
+      return { text: status, variant: getBadgeVariant(status) };
+    }
+    if (status === 'Submitted') {
+      return { text: 'Submitted', variant: getBadgeVariant(status) };
+    }
+    return { text: 'Under Review', variant: 'secondary' };
   };
 
   if (isLoading || !currentUser) {
@@ -89,6 +101,7 @@ export default function DashboardPage() {
   // --- Render specific dashboard based on role ---
 
   if (currentUser.role === 'Scholar') {
+    const displayStatus = scholarThesis ? getScholarStatus(scholarThesis.status) : null;
     return (
       <div className="space-y-8">
         <div>
@@ -105,10 +118,12 @@ export default function DashboardPage() {
                   <CardDescription>{scholarThesis.title}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Current Status</span>
-                    <Badge variant={getBadgeVariant(scholarThesis.status)}>{scholarThesis.status}</Badge>
-                  </div>
+                  {displayStatus && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Current Status</span>
+                      <Badge variant={displayStatus.variant}>{displayStatus.text}</Badge>
+                    </div>
+                  )}
                   <Separator />
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Submission Date</span>
