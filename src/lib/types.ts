@@ -40,6 +40,8 @@ export type Thesis = {
   internalExaminer?: Examiner;
   externalExaminer?: Examiner;
   assignedEvaluatorId?: string;
+  thesisURL?: string;
+  plagiarismReportURL?: string;
 };
 
 export type User = {

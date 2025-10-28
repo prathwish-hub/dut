@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -21,6 +22,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import ThesisDetailView from '@/components/dashboard/thesis-detail-view';
 import { activityLog } from '@/lib/data';
+import { Download } from 'lucide-react';
+import Link from 'next/link';
 
 export default function ThesisDetailPage() {
   const params = useParams();
@@ -57,6 +60,27 @@ export default function ThesisDetailPage() {
     }, 1000);
   };
 
+  if (thesis === undefined) {
+    return (
+      <div className="p-6 space-y-8">
+        <Skeleton className="h-10 w-1/3" />
+        <Skeleton className="h-6 w-2/3" />
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-8 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </CardHeader>
+          <CardContent>
+             <Skeleton className="h-24 w-full" />
+          </CardContent>
+          <CardFooter>
+            <Skeleton className="h-10 w-24" />
+          </CardFooter>
+        </Card>
+      </div>
+    )
+  }
+
   if (!thesis) {
     return (
       <div className="p-6">
@@ -91,19 +115,19 @@ export default function ThesisDetailPage() {
   };
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-blue-800 dark:text-blue-300">Thesis Review</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Thesis Review</h1>
         <p className="text-muted-foreground">
           Review and take action on the submitted thesis.
         </p>
       </div>
 
       {/* Thesis Card */}
-      <Card className="shadow-md border-blue-100 dark:border-blue-900">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-blue-700 dark:text-blue-400">
+          <CardTitle className="text-xl font-semibold">
             {thesis.title}
           </CardTitle>
           <CardDescription>
@@ -146,6 +170,25 @@ export default function ThesisDetailPage() {
             <p className="text-sm text-muted-foreground">
               <strong>Abstract:</strong> {thesis.abstract || 'No abstract provided.'}
             </p>
+          </div>
+          
+           <div className="flex gap-2 pt-2">
+            {thesis.thesisURL && (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={thesis.thesisURL} target="_blank">
+                    <Download className="mr-2 h-4 w-4" />
+                    View Thesis PDF
+                </Link>
+              </Button>
+            )}
+             {thesis.plagiarismReportURL && (
+              <Button variant="outline" size="sm" asChild>
+                <Link href={thesis.plagiarismReportURL} target="_blank">
+                    <Download className="mr-2 h-4 w-4" />
+                    View Plagiarism Report
+                </Link>
+              </Button>
+             )}
           </div>
         </CardContent>
 

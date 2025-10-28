@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import type { Thesis, Activity, User } from '@/lib/types';
@@ -18,6 +19,7 @@ import { AiActionButtons } from './ai-action-buttons';
 import { Button } from '../ui/button';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '../ui/skeleton';
+import Link from 'next/link';
 
 interface ThesisDetailViewProps {
   thesis: Thesis;
@@ -117,14 +119,22 @@ export default function ThesisDetailView({ thesis, activity }: ThesisDetailViewP
           <CardFooter className="flex-col items-start gap-2">
               <Separator />
               <div className="flex gap-2 pt-4">
-                <Button variant="outline" size="sm" onClick={() => alert('Downloading Thesis Report...')}>
-                  <Download className="mr-2 h-4 w-4" />
-                  View Report
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => alert('Downloading Plagiarism Report...')}>
-                  <Download className="mr-2 h-4 w-4" />
-                  View Plagiarism Report
-                </Button>
+                {thesis.thesisURL && (
+                    <Button variant="outline" size="sm" asChild>
+                        <Link href={thesis.thesisURL} target="_blank">
+                            <Download className="mr-2 h-4 w-4" />
+                            View Thesis PDF
+                        </Link>
+                    </Button>
+                )}
+                {thesis.plagiarismReportURL && (
+                     <Button variant="outline" size="sm" asChild>
+                        <Link href={thesis.plagiarismReportURL} target="_blank">
+                            <Download className="mr-2 h-4 w-4" />
+                            View Plagiarism Report
+                        </Link>
+                    </Button>
+                )}
               </div>
             </CardFooter>
         </Card>

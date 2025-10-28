@@ -33,7 +33,9 @@ export const theses: Thesis[] = [
     guide: users[1],
     abstract: 'This thesis explores the application of advanced artificial intelligence algorithms to enhance the efficiency and precision of agricultural drones for crop monitoring and management.',
     milestone: 'Synopsis',
-    assignedEvaluatorId: 'user-5'
+    assignedEvaluatorId: 'user-5',
+    thesisURL: '/mock-thesis-1.pdf',
+    plagiarismReportURL: '/mock-plagiarism-1.pdf'
   },
   {
     id: 'thesis-002',
@@ -46,7 +48,9 @@ export const theses: Thesis[] = [
     guide: users[1],
     abstract: 'An in-depth study into the genetic markers and pathways that contribute to drought resistance in various cultivars of maize, aiming to inform breeding programs.',
     milestone: 'Final',
-    assignedEvaluatorId: 'user-5'
+    assignedEvaluatorId: 'user-5',
+    thesisURL: '/mock-thesis-2.pdf',
+    plagiarismReportURL: '/mock-plagiarism-2.pdf'
   },
   {
     id: 'thesis-003',
@@ -61,7 +65,9 @@ export const theses: Thesis[] = [
     milestone: 'Viva',
     internalExaminer: examiners[4],
     externalExaminer: examiners[5],
-    assignedEvaluatorId: 'user-5'
+    assignedEvaluatorId: 'user-5',
+    thesisURL: '/mock-thesis-3.pdf',
+    plagiarismReportURL: '/mock-plagiarism-3.pdf'
   },
   {
     id: 'thesis-004',
@@ -74,6 +80,8 @@ export const theses: Thesis[] = [
     guide: users[1],
     abstract: 'Investigating the impact of high-frequency trading algorithms on stock market volatility and stability, with a focus on regulatory implications.',
     milestone: 'Proposal',
+    thesisURL: '/mock-thesis-4.pdf',
+    plagiarismReportURL: '/mock-plagiarism-4.pdf'
   },
   {
     id: 'thesis-005',
@@ -86,6 +94,8 @@ export const theses: Thesis[] = [
     guide: users[1],
     abstract: 'This research focuses on the challenges and solutions for integrating large-scale renewable energy sources into existing smart grid infrastructures.',
     milestone: 'Final',
+    thesisURL: '/mock-thesis-5.pdf',
+    plagiarismReportURL: '/mock-plagiarism-5.pdf'
   },
   {
     id: 'thesis-006',
@@ -100,6 +110,8 @@ export const theses: Thesis[] = [
     milestone: 'Viva',
     internalExaminer: examiners[0],
     externalExaminer: examiners[1],
+    thesisURL: '/mock-thesis-6.pdf',
+    plagiarismReportURL: '/mock-plagiarism-6.pdf'
   },
 ];
 

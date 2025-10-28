@@ -112,14 +112,14 @@ export default function SubmitThesisPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="thesis-file">Upload Thesis Document (PDF)</Label>
-              <Input id="thesis-file" type="file" accept=".pdf" required />
+              <Label htmlFor="thesisURL">Upload Thesis Document (PDF)</Label>
+              <Input id="thesisURL" name="thesisURL" type="file" accept=".pdf" required />
               <p className="text-xs text-muted-foreground">Max file size: 10MB.</p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="plagiarism-report-file">Upload Plagiarism Report (PDF)</Label>
-              <Input id="plagiarism-report-file" type="file" accept=".pdf" required />
+              <Label htmlFor="plagiarismReportURL">Upload Plagiarism Report (PDF)</Label>
+              <Input id="plagiarismReportURL" name="plagiarismReportURL" type="file" accept=".pdf" required />
               <p className="text-xs text-muted-foreground">Please upload the official plagiarism check report.</p>
             </div>
           </CardContent>
