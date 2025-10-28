@@ -156,14 +156,7 @@ export function AppSidebar() {
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                    <Link href="/dashboard/milestones">
-                        <Milestone />
-                        <span>Milestones</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              
             </>
           )}
 
