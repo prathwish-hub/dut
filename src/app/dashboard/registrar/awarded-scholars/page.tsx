@@ -47,7 +47,7 @@ export const columns: ColumnDef<AwardedScholarData>[] = [
     header: 'Scholar Name',
     cell: ({ row }) => (
        <Link href={`/dashboard/registrar/scholars/${row.original.scholar.name.toLowerCase().replace(' ', '-')}`} className="font-medium text-primary hover:underline">
-        {row.getValue('scholar.name')}
+        {row.original.scholar.name}
       </Link>
     ),
   },
