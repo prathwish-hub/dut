@@ -6,7 +6,7 @@ import { users, theses as allTheses, activityLog } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { FileUp, Clock, BookOpen, Users, CheckCircle, XCircle, Hourglass, BarChart, GraduationCap } from 'lucide-react';
+import { FileUp, BookOpen, Users, CheckCircle, XCircle, Hourglass, GraduationCap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ActivityFeed } from '@/components/dashboard/activity-feed';
 import { Separator } from '@/components/ui/separator';
@@ -20,9 +20,10 @@ export default function DashboardPage() {
   const [scholarActivity, setScholarActivity] = useState<Activity[]>([]);
   const [guideTheses, setGuideTheses] = useState<Thesis[]>([]);
   const [guideActivity, setGuideActivity] = useState<Activity[]>([]);
-  const [evaluatorTheses, setEvaluatorTheses] = useState<Thesis[]>([]);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
       const user = JSON.parse(storedUser) as User;
@@ -41,9 +42,6 @@ export default function DashboardPage() {
         const guideScholarNames = theses.map(t => t.scholar.name);
         const activity = activityLog.filter(a => guideScholarNames.includes(a.user.name));
         setGuideActivity(activity.slice(0, 5));
-      } else if (user.role === 'ResearchEvaluator') {
-        const theses = allTheses.filter(t => t.assignedEvaluatorId === user.id);
-        setEvaluatorTheses(theses);
       }
     }
   }, []);
@@ -51,21 +49,19 @@ export default function DashboardPage() {
   const universityStats = useMemo(() => {
     if (!currentUser || (currentUser.role !== 'VC' && currentUser.role !== 'Registrar')) return null;
 
-    const totalScholars = new Set(allTheses.map(t => t.scholar.name)).size;
     const totalTheses = allTheses.length;
-    const approvedTheses = allTheses.filter(t => t.status === 'Approved').length;
-    const rejectedTheses = allTheses.filter(t => t.status === 'Rejected').length;
-    const underReview = allTheses.filter(t => !['Approved', 'Rejected'].includes(t.status)).length;
+    const totalScholars = new Set(allTheses.map(t => t.scholar.name)).size;
     const totalGuides = users.filter(u => u.role === 'Guide').length;
-    
-    return { totalScholars, totalTheses, approvedTheses, rejectedTheses, underReview, totalGuides };
+    const pendingAssignments = allTheses.filter(t => t.status === 'With Registrar' && !t.internalExaminer).length;
+
+    return { totalTheses, totalScholars, totalGuides, pendingAssignments };
   }, [currentUser]);
 
 
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case 'Approved':
-        return 'default';
+        return 'success' as any;
       case 'Rejected':
         return 'destructive';
       default:
@@ -73,7 +69,7 @@ export default function DashboardPage() {
     }
   };
 
-  if (!currentUser) {
+  if (!isClient || !currentUser) {
     return (
       <div className="space-y-8">
         <Skeleton className="h-10 w-64" />
@@ -168,7 +164,7 @@ export default function DashboardPage() {
                 <h1 className="text-3xl font-bold tracking-tight">Guide Dashboard</h1>
                 <p className="text-muted-foreground">Overview of your scholars and their thesis progress.</p>
             </div>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Scholars</CardTitle>
@@ -225,7 +221,7 @@ export default function DashboardPage() {
           <p className="text-muted-foreground">University-wide thesis submission overview.</p>
         </div>
         {universityStats && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Theses</CardTitle>
@@ -246,7 +242,7 @@ export default function DashboardPage() {
                 </Card>
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Guides</CardTitle>
+                        <CardTitle className="text-sm font-medium">Active Guides</CardTitle>
                         <GraduationCap className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -255,29 +251,11 @@ export default function DashboardPage() {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Approved</CardTitle>
-                        <CheckCircle className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{universityStats.approvedTheses}</div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Rejected</CardTitle>
-                        <XCircle className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{universityStats.rejectedTheses}</div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Under Review</CardTitle>
+                        <CardTitle className="text-sm font-medium">Pending Assignments</CardTitle>
                         <Hourglass className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{universityStats.underReview}</div>
+                        <div className="text-2xl font-bold">{universityStats.pendingAssignments}</div>
                     </CardContent>
                 </Card>
             </div>
@@ -290,68 +268,6 @@ export default function DashboardPage() {
             <RecentSubmissions />
           </div>
         </div>
-      </div>
-    );
-  }
-
-  if (currentUser.role === 'ResearchEvaluator') {
-    const pendingEvaluations = evaluatorTheses.filter(t => t.status === 'With Evaluator').length;
-    const completedEvaluations = evaluatorTheses.filter(t => t.status === 'Evaluation Completed').length;
-    const approvedByVC = evaluatorTheses.filter(t => t.status === 'Approved').length;
-
-    return (
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Evaluator Overview</h1>
-          <p className="text-muted-foreground">Welcome, {currentUser.name}. Here's your evaluation summary.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Theses Assigned</CardTitle>
-              <BookOpen className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{evaluatorTheses.length}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pending Evaluations</CardTitle>
-              <Hourglass className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{pendingEvaluations}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Completed Evaluations</CardTitle>
-              <CheckCircle className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{completedEvaluations}</div>
-            </CardContent>
-          </Card>
-           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Approved by VC</CardTitle>
-              <GraduationCap className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{approvedByVC}</div>
-            </CardContent>
-          </Card>
-        </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Thesis Status Progress</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">Status progress graph will be shown here.</p>
-            {/* Placeholder for status progress graph */}
-          </CardContent>
-        </Card>
       </div>
     );
   }

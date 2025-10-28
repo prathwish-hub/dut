@@ -63,7 +63,7 @@ export default function MilestonesPage() {
    const getBadgeVariant = (status: string) => {
     switch (status) {
       case 'Approved':
-        return 'default';
+        return 'success' as any;
       case 'Rejected':
         return 'destructive';
       default:
@@ -154,5 +154,3 @@ export default function MilestonesPage() {
     </div>
   );
 }
-
-    
