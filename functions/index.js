@@ -1,9 +1,12 @@
 
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
+import { updateAnalyticsCache } from "./analyticsAutoUpdate.js";
 
 admin.initializeApp();
 const db = admin.firestore();
+
+export { updateAnalyticsCache };
 
 /**
  * 🌱 seedDatabase()
