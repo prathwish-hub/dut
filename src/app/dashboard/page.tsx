@@ -60,7 +60,7 @@ export default function DashboardPage() {
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case 'Awarded':
-        return 'success' as any;
+        return 'default';
       case 'Rejected':
         return 'destructive';
       case 'Under Review':

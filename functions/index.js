@@ -1,4 +1,3 @@
-
 /**
  * ✅ DU-TTES Firebase Cloud Functions
  * Auto-Analytics + Immutable Logging
@@ -50,3 +49,11 @@ exports.logUserUpdate = functions.firestore
 // 📧 Email Notifications
 const { onThesisUpdateSendEmails } = require("./emailNotifications.js");
 exports.onThesisUpdateSendEmails = onThesisUpdateSendEmails;
+
+// Analytics Auto Update
+const { updateAnalyticsCache: analyticsAutoUpdate } = require("./analyticsAutoUpdate.js");
+exports.analyticsAutoUpdate = analyticsAutoUpdate;
+
+// Database Seeder
+const { seedDatabase } = require("./seedDatabase.js");
+exports.seedDatabase = seedDatabase;

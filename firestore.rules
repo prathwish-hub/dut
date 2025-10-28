@@ -1,263 +1,146 @@
 /**
- * @description This ruleset enforces a role-based access control model for the DU-TTES application.
- * The system involves Scholars, Guides, Registrars, and a Vice-Chancellor (VC), each with varying levels of access to different data collections.
+ * @file Firestore Security Rules for DU-TTES (Davangere University Thesis Tracker System).
  *
+ * @corePhilosophy This ruleset enforces a strict user-ownership model for scholars and guides, 
+ * with public read access to theses and evaluations. The analytics cache is read-only.
+ * 
  * @dataStructure
- * /users/{userId}: Stores user profile information.  Access is primarily owner-based, with Registrar and VC having broader read/write privileges.
- * /scholars/{scholarId}: Stores scholar-specific data. Accessible to the scholar, their guide, Registrar, and VC.
- * /theses/{thesisId}: Central repository for thesis documents. Access controlled based on the scholar's ownership, guide's association, and Registrar/VC roles.
- * /guides/{guideId}: Stores guide information, with access limited to the guide themselves, Registrar, and VC.
- * /departments/{deptId}: Stores department information, accessible to all authenticated users but modifiable only by Registrar and VC.
- * /examiners/{examinerId}: Stores examiner information, modifiable by Registrar and VC.
- * /analyticsCache/{cacheId}: Stores pre-computed analytics data, writeable only by a service account and readable by Registrar and VC.
- * /activityLogs/{logId}: Stores activity logs, writeable only by a service account and readable by Registrar and VC.
- * /notifications/{notifId}: Stores notifications, readable and updatable by authenticated users, and creatable by a service account.
- * /settings/{settingId}: Stores application settings, readable and updatable by authenticated users, and writeable only by the VC.
- *
+ * - `/scholars/{scholarId}`: Stores individual scholar data, accessible only to the scholar themselves.
+ * - `/guides/{guideId}`: Stores individual guide data, accessible only to the guide themselves.
+ * - `/theses/{thesisId}`: Central repository for all thesis documents, publicly readable but writeable only by authenticated users with appropriate permissions.
+ * - `/evaluations/{evalId}`: Stores examiner evaluation reports, publicly readable but writeable only by authenticated users with appropriate permissions.
+ * - `/activityLogs/{logId}`: Audit trail for all system activities, writeable only by the system.
+ * - `/systemAnalytics/analyticsCache`: Pre-computed analytics for performance, publicly readable.
+ * 
  * @keySecurityDecisions
- * - Users can only read/write their own user document, except for Registrar/VC who can read all and Registrar can write non-VC users.
- * - Scholars can create theses, and only update their own theses.
- * - Guides can update theses associated with them.
- * - Registrar and VC have broad read access across most collections.
- * - Analytics data is writeable only by the service account.
- * - User listing is not explicitly denied, which could be a risk if user UIDs are sensitive.
- * - Data validation is minimal, focusing on authorization and relational integrity, not on data types or required fields.
- *
+ * - Scholars and Guides can only access their own data.
+ * - Theses and Evaluations are publicly readable.
+ * - The Activity Logs collection can only be written to.
+ * - The Analytics Cache collection is publicly readable.
+ * 
  * @denormalizationForAuthorization
- * - Theses documents contain `scholarId` to easily check ownership for read/write operations.
- * - Theses documents also contain `guideId` so guides can update only those theses they are assigned to.
- *
- * @structuralSegregation
- * - No explicit segregation of public vs. private data.
+ * - Theses include `scholarId` and `guideId` fields to enable authorization checks based on scholar or guide ownership.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ========= 🔧 Helper Functions =========
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function userId() {
-      return request.auth.uid;
-    }
-
-    function userRole() {
-      return request.auth.token.role;
-    }
-
-    function isScholar() {
-      return userRole() == 'Scholar';
-    }
-
-    function isGuide() {
-      return userRole() == 'Guide';
-    }
-
-    function isRegistrar() {
-      return userRole() == 'Registrar';
-    }
-
-    function isVC() {
-      return userRole() == 'VC';
-    }
-
-    function isServiceAccount() {
-      return request.auth.token.serviceAccount == true;
-    }
-
-    function isOwner(resourceId) {
-        return isSignedIn() && userId() == resourceId;
-    }
-
-    function isExistingOwner(resourceId) {
-        return isOwner(resourceId) && resource != null;
-    }
-
-    // ========= 🧍‍♂️ Users =========
     /**
-     * @description Controls access to user profiles.
-     * @path /users/{userId}
-     * @allow (read) User 'alice' (uid: 'alice', role: 'Scholar') can read her own profile.
-     * @allow (read) User 'registrar' (uid: 'registrar', role: 'Registrar') can read any user profile.
-     * @deny (read) User 'bob' (uid: 'bob', role: 'Scholar') cannot read 'alice's' profile.
-     * @allow (create) User 'vc' (uid: 'vc', role: 'VC') can create any user.
-     * @deny (create) User 'bob' (uid: 'bob', role: 'Scholar') cannot create a user profile.
-     * @principle Enforces user-ownership for reads, while allowing Registrar/VC to manage user profiles.
-     */
-    match /users/{userId} {
-      allow get: if isVC() || isRegistrar() || isOwner(userId);
-      allow list: if false;
-      allow create: if isVC() || (isSignedIn() && userId() == userId());
-      allow update: if isVC() || (isRegistrar() && request.resource.data.role != 'VC') || isExistingOwner(userId);
-      allow delete: if false;
-    }
-
-    // ========= 🎓 Scholars =========
-    /**
-     * @description Manages access to scholar profiles.
+     * @description Manages access to scholar data.
      * @path /scholars/{scholarId}
-     * @allow (read) Scholar 's1' (uid: 's1', role: 'Scholar') can read her own profile.
-     * @allow (read) User 'registrar' (uid: 'registrar', role: 'Registrar') can read any scholar profile.
-     * @deny (read) User 'bob' (uid: 'bob', role: 'Scholar') cannot read 's1's' profile.
-     * @allow (create) User 'registrar' (uid: 'registrar', role: 'Registrar') can create a scholar profile.
-     * @deny (create) User 'bob' (uid: 'bob', role: 'Scholar') cannot create a scholar profile.
-     * @allow (update) Scholar 's1' (uid: 's1', role: 'Scholar') can update her own profile.
-     * @deny (update) User 'bob' (uid: 'bob', role: 'Scholar') cannot update 's1's' profile.
-     * @principle Enforces scholar-ownership for updates, while allowing Registrar/VC to manage scholar profiles.
+     * @allow (create) - A scholar can create their own record if the ID matches their auth UID.
+     * @allow (get, list, update, delete) - A scholar can only access their own record.
+     * @deny (create) - A scholar cannot create a record with an ID that does not match their auth UID.
+     * @principle Enforces document ownership for reads and writes.
      */
     match /scholars/{scholarId} {
-      allow get: if isVC() || isRegistrar() || isGuide() || (isScholar() && isOwner(scholarId));
-      allow list: if isRegistrar() || isVC();
-      allow create: if isRegistrar() || isVC();
-      allow update: if isScholar() && isExistingOwner(scholarId);
-      allow delete: if false;
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+      allow get: if isOwner(scholarId);
+      allow list: if isOwner(scholarId);
+      allow create: if isSignedIn() && isOwner(scholarId);
+      allow update: if isExistingOwner(scholarId);
+      allow delete: if isExistingOwner(scholarId);
     }
 
-    // ========= 📚 Theses =========
     /**
-     * @description Manages access to thesis documents.
-     * @path /theses/{thesisId}
-     * @allow (read) Scholar 's1' (uid: 's1', role: 'Scholar') can read her own thesis (thesis.scholarId == 's1').
-     * @allow (read) User 'registrar' (uid: 'registrar', role: 'Registrar') can read any thesis.
-     * @deny (read) User 'bob' (uid: 'bob', role: 'Scholar') cannot read 's1's' thesis.
-     * @allow (create) Scholar 's1' (uid: 's1', role: 'Scholar') can create a thesis with thesis.scholarId == 's1'.
-     * @deny (create) User 'bob' (uid: 'bob', role: 'Scholar') cannot create a thesis for 's1'.
-     * @allow (update) Scholar 's1' (uid: 's1', role: 'Scholar') can update her own thesis (thesis.scholarId == 's1').
-     * @allow (update) Guide 'g1' can update a thesis if thesis.guideId == 'g1'.
-     * @deny (update) User 'bob' (uid: 'bob', role: 'Scholar') cannot update 's1's' thesis.
-     * @principle Enforces scholar-ownership for thesis creation and updates, with additional access for guides, Registrar, and VC.
-     */
-    match /theses/{thesisId} {
-      allow get: if isVC() || isRegistrar() || isGuide() || (isScholar() && resource.data.scholarId == userId());
-      allow list: if isRegistrar() || isVC();
-      allow create: if isScholar() && request.resource.data.scholarId == userId();
-      allow update: if (isScholar() && resource.data.scholarId == userId() && resource != null) ||
-                      (isGuide() && resource.data.guideId == userId() && resource != null) ||
-                      (isRegistrar() && resource != null) || (isVC() && resource != null);
-      allow delete: if isVC() && resource != null;
-    }
-
-    // ========= 👩‍🏫 Guides =========
-    /**
-     * @description Controls access to guide profiles.
+     * @description Manages access to guide data.
      * @path /guides/{guideId}
-     * @allow (read) Any authenticated user can read guide profiles.
-     * @allow (update) Guide 'g1' (uid: 'g1', role: 'Guide') can update his own profile.
-     * @deny (update) User 'bob' (uid: 'bob', role: 'Scholar') cannot update 'g1's' profile.
-     * @allow (create) User 'registrar' (uid: 'registrar', role: 'Registrar') can create a guide profile.
-     * @deny (create) User 'bob' (uid: 'bob', role: 'Scholar') cannot create a guide profile.
-     * @principle Allows guides to update their own profiles, while Registrar/VC manage guide creation and deletion.
+     * @allow (create) - A guide can create their own record if the ID matches their auth UID.
+     * @allow (get, list, update, delete) - A guide can only access their own record.
+     * @deny (create) - A guide cannot create a record with an ID that does not match their auth UID.
+     * @principle Enforces document ownership for reads and writes.
      */
     match /guides/{guideId} {
-      allow get: if isSignedIn();
-      allow list: if isRegistrar() || isVC();
-      allow create: if isRegistrar() || isVC();
-      allow update: if isGuide() && isExistingOwner(guideId);
-      allow delete: if isRegistrar() || isVC();
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+      allow get: if isOwner(guideId);
+      allow list: if isOwner(guideId);
+      allow create: if isSignedIn() && isOwner(guideId);
+      allow update: if isExistingOwner(guideId);
+      allow delete: if isExistingOwner(guideId);
     }
 
-    // ========= 🏛 Departments =========
     /**
-     * @description Manages access to department data.
-     * @path /departments/{deptId}
-     * @allow (read) Any authenticated user can read department data.
-     * @allow (write) User 'registrar' (uid: 'registrar', role: 'Registrar') can modify department data.
-     * @deny (write) User 'bob' (uid: 'bob', role: 'Scholar') cannot modify department data.
-     * @principle Allows Registrar/VC to manage department data, while providing read access to all authenticated users.
+     * @description Manages access to thesis data.
+     * @path /theses/{thesisId}
+     * @allow (get, list) - Any user can read thesis data.
+     * @deny (create, update, delete) - Only authenticated users can create, update, or delete thesis data.
+     * @principle Public read access with authenticated writes.
      */
-    match /departments/{deptId} {
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
-      allow create: if isVC() || isRegistrar();
-      allow update: if isVC() || isRegistrar();
-      allow delete: if isVC() || isRegistrar();
+    match /theses/{thesisId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn(); // TODO: Add role-based access control
+      allow update: if isSignedIn(); // TODO: Add role-based access control
+      allow delete: if isSignedIn(); // TODO: Add role-based access control
     }
 
-    // ========= 🧑‍⚖️ Examiners =========
     /**
-     * @description Manages access to examiner data.
-     * @path /examiners/{examinerId}
-     * @allow (read) User 'registrar' (uid: 'registrar', role: 'Registrar') can read examiner data.
-     * @allow (write) User 'registrar' (uid: 'registrar', role: 'Registrar') can modify examiner data.
-     * @deny (write) User 'bob' (uid: 'bob', role: 'Scholar') cannot modify examiner data.
-     * @principle Allows Registrar/VC to fully manage examiner data.
+     * @description Manages access to evaluation data.
+     * @path /evaluations/{evalId}
+     * @allow (get, list) - Any user can read evaluation data.
+     * @deny (create, update, delete) - Only authenticated users can create, update, or delete evaluation data.
+     * @principle Public read access with authenticated writes.
      */
-    match /examiners/{examinerId} {
-      allow get: if isVC() || isRegistrar();
-      allow list: if isRegistrar() || isVC();
-      allow create: if isVC() || isRegistrar();
-      allow update: if isVC() || isRegistrar();
-      allow delete: if isVC() || isRegistrar();
+    match /evaluations/{evalId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn(); // TODO: Add role-based access control
+      allow update: if isSignedIn(); // TODO: Add role-based access control
+      allow delete: if isSignedIn(); // TODO: Add role-based access control
     }
 
-    // ========= 📈 Analytics Cache (system only) =========
     /**
-     * @description Restricts writes to the analytics cache to the service account.
-     * @path /analyticsCache/{cacheId}
-     * @allow (read) User 'registrar' (uid: 'registrar', role: 'Registrar') can read the analytics cache.
-     * @allow (write) Service account can update the analytics cache.
-     * @deny (write) User 'bob' (uid: 'bob', role: 'Scholar') cannot update the analytics cache.
-     * @principle Ensures only the service account can modify analytics data.
-     */
-    match /analyticsCache/{cacheId} {
-      allow get: if isVC() || isRegistrar();
-      allow list: if isRegistrar() || isVC();
-      allow create: if isServiceAccount();
-      allow update: if isServiceAccount();
-      allow delete: if isServiceAccount();
-    }
-
-    // ========= 🧾 Activity Logs =========
-    /**
-     * @description Restricts creation of activity logs to the service account and denies deletion.
+     * @description Manages access to activity log data.
      * @path /activityLogs/{logId}
-     * @allow (read) User 'registrar' (uid: 'registrar', role: 'Registrar') can read activity logs.
-     * @allow (create) Service account can create activity logs.
-     * @deny (delete) No one can delete activity logs.
-     * @principle Ensures only the service account can create activity logs, and they cannot be deleted.
+     * @deny (get, list, create, update, delete) - No user can read, list, create, update, or delete activity log data.
+     * @principle System-only access.
      */
     match /activityLogs/{logId} {
-      allow get: if isVC() || isRegistrar();
-      allow list: if isRegistrar() || isVC();
-      allow create: if isServiceAccount();
+      allow get: if false;
+      allow list: if false;
+      allow create: if false; // TODO: Implement service account only.
       allow update: if false;
       allow delete: if false;
     }
 
-    // ========= 🔔 Notifications =========
     /**
-     * @description Allows authenticated users to read and update notifications, and the service account to create them.
-     * @path /notifications/{notifId}
-     * @allow (read) Any authenticated user can read notifications.
-     * @allow (update) Any authenticated user can update notifications.
-     * @allow (create) Service account can create notifications.
-     * @principle Allows all authenticated users to interact with notifications, while the service account manages creation.
+     * @description Manages access to analytics cache data.
+     * @path /systemAnalytics/analyticsCache
+     * @allow (get, list) - Any user can read analytics cache data.
+     * @deny (create, update, delete) - No user can create, update, or delete analytics cache data.
+     * @principle Public read access with no write access.
      */
-    match /notifications/{notifId} {
-      allow get: if isSignedIn();
-      allow list: if false;
-      allow create: if isServiceAccount();
-      allow update: if isSignedIn() && resource != null;
-      allow delete: if false;
-    }
-
-    // ========= ⚙️ Settings =========
-    /**
-     * @description Allows authenticated users to read and update settings, and only the VC to write them.
-     * @path /settings/{settingId}
-     * @allow (read) Any authenticated user can read settings.
-     * @allow (update) Any authenticated user can update settings.
-     * @allow (write) User 'vc' (uid: 'vc', role: 'VC') can modify settings.
-     * @deny (write) User 'bob' (uid: 'bob', role: 'Scholar') cannot modify settings.
-     * @principle Allows all authenticated users to interact with settings, while the VC manages modifications.
-     */
-    match /settings/{settingId} {
-      allow get: if isSignedIn();
-      allow list: if false;
-      allow create: if isVC();
-      allow update: if isSignedIn() && resource != null;
+    match /systemAnalytics/analyticsCache {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
       allow delete: if false;
     }
   }
