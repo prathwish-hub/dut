@@ -170,8 +170,8 @@ export default function VCEvaluationsPage() {
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search by scholar, guide, or department..."
-                  value={(table.getColumn('scholar.name')?.getFilterValue() as string) ?? ''}
-                  onChange={(event) => table.getColumn('scholar.name')?.setFilterValue(event.target.value)}
+                  value={(table.getColumn('scholar_name')?.getFilterValue() as string) ?? ''}
+                  onChange={(event) => table.getColumn('scholar_name')?.setFilterValue(event.target.value)}
                   className="pl-8"
                 />
               </div>
