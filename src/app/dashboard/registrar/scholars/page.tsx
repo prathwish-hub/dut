@@ -1,12 +1,11 @@
-
 'use client';
 
 import * as React from 'react';
 import {
-  CaretSortIcon,
-  ChevronDownIcon,
-  DotsHorizontalIcon,
-} from '@radix-ui/react-icons';
+  ArrowUpDown,
+  ChevronDown,
+  MoreHorizontal,
+} from 'lucide-react';
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -110,7 +109,7 @@ export const columns: ColumnDef<ScholarData>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
         >
           Scholar Name
-          <CaretSortIcon className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
@@ -161,7 +160,7 @@ export const columns: ColumnDef<ScholarData>[] = [
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="h-8 w-8 p-0">
               <span className="sr-only">Open menu</span>
-              <DotsHorizontalIcon className="h-4 w-4" />
+              <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -227,7 +226,7 @@ export default function ScholarsDirectoryPage() {
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="ml-auto">
-                    Columns <ChevronDownIcon className="ml-2 h-4 w-4" />
+                    Columns <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
