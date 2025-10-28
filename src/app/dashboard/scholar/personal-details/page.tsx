@@ -100,16 +100,18 @@ export default function PersonalDetailsPage() {
   });
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('currentUser');
-    if (storedUser) {
-      const user = JSON.parse(storedUser);
-      setCurrentUser(user);
-      reset({
-        fullName: user.name,
-        email: user.email || `${user.name.toLowerCase().replace(' ', '.')}@davangere.edu`,
-      });
+    if (isClient) {
+      const storedUser = localStorage.getItem('currentUser');
+      if (storedUser) {
+        const user = JSON.parse(storedUser);
+        setCurrentUser(user);
+        reset({
+          fullName: user.name,
+          email: user.email || `${user.name.toLowerCase().replace(' ', '.')}@davangere.edu`,
+        });
+      }
     }
-  }, [reset]);
+  }, [reset, isClient]);
 
   const watchedFields = watch();
   const profileCompleteness = useMemo(() => {
@@ -409,3 +411,5 @@ export default function PersonalDetailsPage() {
     </form>
   );
 }
+
+    
