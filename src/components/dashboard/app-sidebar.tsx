@@ -282,9 +282,9 @@ export function AppSidebar() {
               </SidebarMenuItem>
                <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/analytics">
+                    <Link href="/dashboard/vc/analytics">
                         <BarChart />
-                        <span>Analytics</span>
+                        <span>Analytics & Insights</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
