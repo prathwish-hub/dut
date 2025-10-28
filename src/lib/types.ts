@@ -16,12 +16,20 @@ export type ThesisStatus =
 
 export type ThesisMilestone = 'Proposal' | 'Synopsis' | 'Final' | 'Viva';
 
+export type ExaminerType = 'Internal' | 'External';
+
 export type Examiner = {
   id: string;
   name: string;
-  role: 'Internal Examiner' | 'External Examiner';
+  role: 'Internal Examiner' | 'External Examiner' | 'Examiner';
+  examinerType?: ExaminerType;
   department: string;
   avatarUrl: string;
+  institute?: string;
+  specialization?: string;
+  assignedTheses?: string[];
+  active?: boolean;
+  verified?: boolean;
 };
 
 export type Thesis = {
@@ -76,4 +84,16 @@ export type Notification = {
   description: string;
   timestamp: string;
   read: boolean;
+};
+
+export type Evaluation = {
+  id: string;
+  thesisId: string;
+  examinerId: string;
+  reportType: 'Initial' | 'Final' | 'Re-evaluation';
+  submittedOn: string;
+  score: number;
+  fileUrl: string;
+  remarks: string;
+  status: 'Pending' | 'Submitted' | 'Reviewed';
 };

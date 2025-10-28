@@ -1,5 +1,5 @@
 
-import type { Thesis, User, Activity, Examiner, Notification } from '@/lib/types';
+import type { Thesis, User, Activity, Examiner, Notification, Evaluation } from '@/lib/types';
 
 export const users: User[] = [
   { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40', department: 'Computer Science', prn: 'PRN2021001', joinedYear: 2021, status: 'Under Review', isVerified: true, thesisId: 'thesis-001' },
@@ -16,16 +16,16 @@ export const users: User[] = [
 ];
 
 export const examiners: Examiner[] = [
-  { id: 'ex-1', name: 'Dr. Alok Mehta', role: 'Internal Examiner', department: 'Computer Science', avatarUrl: 'https://picsum.photos/seed/ex1/40/40' },
-  { id: 'ex-2', name: 'Dr. Sunita Rao', role: 'External Examiner', department: 'Computer Science', avatarUrl: 'https://picsum.photos/seed/ex2/40/40' },
-  { id: 'ex-3', name: 'Dr. Vijay Sharma', role: 'Internal Examiner', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex3/40/40' },
-  { id: 'ex-4', name: 'Dr. Meera Iyer', role: 'External Examiner', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex4/40/40' },
-  { id: 'ex-5', name: 'Dr. Rohan Desai', role: 'Internal Examiner', department: 'English', avatarUrl: 'https://picsum.photos/seed/ex5/40/40' },
-  { id: 'ex-6', name: 'Dr. Kavita Menon', role: 'External Examiner', department: 'English', avatarUrl: 'https://picsum.photos/seed/ex6/40/40' },
-  { id: 'ex-7', name: 'Dr. Sameer Joshi', role: 'Internal Examiner', department: 'Economics', avatarUrl: 'https://picsum.photos/seed/ex7/40/40' },
-  { id: 'ex-8', name: 'Dr. Neha Reddy', role: 'External Examiner', department: 'Economics', avatarUrl: 'https://picsum.photos/seed/ex8/40/40' },
-  { id: 'ex-9', name: 'Dr. Arjun Bakshi', role: 'Internal Examiner', department: 'Management Studies', avatarUrl: 'https://picsum.photos/seed/ex9/40/40' },
-  { id: 'ex-10', name: 'Dr. Sneha Pillai', role: 'External Examiner', department: 'Management Studies', avatarUrl: 'https://picsum.photos/seed/ex10/40/40' },
+  { id: 'ex-1', name: 'Dr. Alok Mehta', role: 'Examiner', examinerType: 'Internal', department: 'Computer Science', avatarUrl: 'https://picsum.photos/seed/ex1/40/40', institute: 'Davangere University', specialization: 'AI/ML', active: true, verified: true, assignedTheses: ['thesis-001'] },
+  { id: 'ex-2', name: 'Dr. Sunita Rao', role: 'Examiner', examinerType: 'External', department: 'Computer Science', avatarUrl: 'https://picsum.photos/seed/ex2/40/40', institute: 'IIT Bombay', specialization: 'Computer Vision', active: true, verified: true, assignedTheses: ['thesis-001'] },
+  { id: 'ex-3', name: 'Dr. Vijay Sharma', role: 'Examiner', examinerType: 'Internal', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex3/40/40', institute: 'Davangere University', specialization: 'Genomics', active: true, verified: true, assignedTheses: ['thesis-006'] },
+  { id: 'ex-4', name: 'Dr. Meera Iyer', role: 'Examiner', examinerType: 'External', department: 'Biotechnology', avatarUrl: 'https://picsum.photos/seed/ex4/40/40', institute: 'IISc Bangalore', specialization: 'Molecular Biology', active: true, verified: true, assignedTheses: ['thesis-006'] },
+  { id: 'ex-5', name: 'Dr. Rohan Desai', role: 'Examiner', examinerType: 'Internal', department: 'English', avatarUrl: 'https://picsum.photos/seed/ex5/40/40', institute: 'Davangere University', specialization: 'Post-Colonial Studies', active: true, verified: true, assignedTheses: ['thesis-004'] },
+  { id: 'ex-6', name: 'Dr. Kavita Menon', role: 'Examiner', examinerType: 'External', department: 'English', avatarUrl: 'https://picsum.photos/seed/ex6/40/40', institute: 'JNU, Delhi', specialization: 'Modern Literature', active: true, verified: true, assignedTheses: ['thesis-004'] },
+  { id: 'ex-7', name: 'Dr. Sameer Joshi', role: 'Examiner', examinerType: 'Internal', department: 'Physics', avatarUrl: 'https://picsum.photos/seed/ex7/40/40', institute: 'Davangere University', specialization: 'Quantum Mechanics', active: true, verified: true, assignedTheses: ['thesis-002'] },
+  { id: 'ex-8', name: 'Dr. Neha Reddy', role: 'Examiner', examinerType: 'External', department: 'Physics', avatarUrl: 'https://picsum.photos/seed/ex8/40/40', institute: 'TIFR, Mumbai', specialization: 'Astrophysics', active: true, verified: true, assignedTheses: ['thesis-002'] },
+  { id: 'ex-9', name: 'Dr. Arjun Bakshi', role: 'Examiner', examinerType: 'Internal', department: 'Commerce', avatarUrl: 'https://picsum.photos/seed/ex9/40/40', institute: 'Davangere University', specialization: 'Corporate Finance', active: true, verified: true, assignedTheses: ['thesis-003'] },
+  { id: 'ex-10', name: 'Dr. Sneha Pillai', role: 'Examiner', examinerType: 'External', department: 'Commerce', avatarUrl: 'https://picsum.photos/seed/ex10/40/40', institute: 'IIM Ahmedabad', specialization: 'Behavioral Economics', active: false, verified: true, assignedTheses: ['thesis-003'] },
 ];
 
 export const theses: Thesis[] = [
@@ -211,4 +211,11 @@ export const notifications: Notification[] = [
     timestamp: '2023-10-27T12:00:00Z',
     read: false,
   },
+];
+
+export const evaluations: Evaluation[] = [
+    { id: 'eval-1', thesisId: 'thesis-001', examinerId: 'ex-1', reportType: 'Final', submittedOn: '2023-11-15T10:00:00Z', score: 88, fileUrl: '/mock-eval-1.pdf', remarks: 'Excellent work, minor revisions suggested in chapter 3.', status: 'Submitted' },
+    { id: 'eval-2', thesisId: 'thesis-002', examinerId: 'ex-3', reportType: 'Final', submittedOn: '2023-09-20T11:00:00Z', score: 92, fileUrl: '/mock-eval-2.pdf', remarks: 'Ready for award.', status: 'Reviewed' },
+    { id: 'eval-3', thesisId: 'thesis-004', examinerId: 'ex-5', reportType: 'Final', submittedOn: '2023-09-25T15:00:00Z', score: 85, fileUrl: '/mock-eval-3.pdf', remarks: 'Well-researched, but the conclusion needs to be stronger.', status: 'Submitted' },
+     { id: 'eval-4', thesisId: 'thesis-001', examinerId: 'ex-2', reportType: 'Final', submittedOn: '2023-11-16T14:00:00Z', score: 90, fileUrl: '/mock-eval-4.pdf', remarks: 'The work is of high quality and suitable for publication.', status: 'Submitted' },
 ];
