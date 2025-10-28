@@ -53,6 +53,8 @@ export default function LoginPage() {
     }
   };
 
+  const uniqueRoles = [...new Set(users.map(user => user.role))];
+
   return (
     <ClientOnly>
       <div className="flex min-h-screen items-center justify-center bg-muted/30">
@@ -72,9 +74,9 @@ export default function LoginPage() {
                   <SelectValue placeholder="Select a role..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {users.map((user) => (
-                    <SelectItem key={user.id} value={user.role}>
-                      {user.role}
+                  {uniqueRoles.map((role) => (
+                    <SelectItem key={role} value={role}>
+                      {role}
                     </SelectItem>
                   ))}
                 </SelectContent>
