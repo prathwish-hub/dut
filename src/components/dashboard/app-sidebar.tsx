@@ -281,7 +281,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
                <SidebarMenuItem>
                  <SidebarMenuButton asChild>
-                    <Link href="/dashboard/departments">
+                    <Link href="/dashboard/vc/departments">
                         <Building />
                         <span>Departments</span>
                     </Link>

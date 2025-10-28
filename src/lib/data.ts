@@ -1,3 +1,4 @@
+
 import type { Thesis, User, Activity, Examiner, Notification, Evaluation } from '@/lib/types';
 
 export const users: User[] = [
@@ -55,8 +56,8 @@ export const theses: Thesis[] = [
     guide: users.find(u => u.name === 'Dr. Neha Bhatia')!,
     abstract: 'A study on novel quantum algorithms designed to improve the resolution and efficiency of medical and astronomical imaging techniques.',
     milestone: 'Viva',
-    internalExaminer: examiners[2],
-    externalExaminer: examiners[3],
+    internalExaminer: examiners[6],
+    externalExaminer: examiners[7],
     thesisURL: '/mock-thesis-2.pdf',
     plagiarismReportURL: '/mock-plagiarism-2.pdf'
   },
@@ -134,41 +135,41 @@ export const activityLog: Activity[] = [
 
 export const departmentData = [
   // Arts & Humanities
-  { name: 'Kannada', total: 25, discipline: 'Arts', chairman: 'Dr. Ravi Prakash' },
-  { name: 'English', total: 30, discipline: 'Arts', chairman: 'Dr. Meera Sharma' },
-  { name: 'Economics', total: 28, discipline: 'Arts', chairman: 'Dr. Arjun Gupta' },
-  { name: 'History', total: 22, discipline: 'Arts', chairman: 'Dr. Sita Devi' },
-  { name: 'Political Science', total: 26, discipline: 'Arts', chairman: 'Dr. Vikram Singh' },
-  { name: 'Sociology', total: 24, discipline: 'Arts', chairman: 'Dr. Anjali Mehta' },
-  { name: 'Urdu', total: 15, discipline: 'Arts', chairman: 'Dr. Imran Khan' },
-  { name: 'Criminology and Forensic Science', total: 20, discipline: 'Arts', chairman: 'Dr. Kiran Bedi' },
-  { name: 'Psychology', total: 35, discipline: 'Arts', chairman: 'Dr. Mohan Agashe' },
-  { name: 'Journalism and Mass Communication', total: 29, discipline: 'Arts', chairman: 'Dr. Nidhi Razdan' },
-  { name: 'Yoga Science', total: 18, discipline: 'Arts', chairman: 'Dr. B.K.S. Iyengar' },
+  { name: 'Kannada', total: 25, discipline: 'Arts', chairman: 'Dr. Ravi Prakash', facultyCount: 8, activeScholars: 22 },
+  { name: 'English', total: 30, discipline: 'Arts', chairman: 'Dr. Meera Sharma', facultyCount: 10, activeScholars: 28 },
+  { name: 'Economics', total: 28, discipline: 'Arts', chairman: 'Dr. Arjun Gupta', facultyCount: 9, activeScholars: 25 },
+  { name: 'History', total: 22, discipline: 'Arts', chairman: 'Dr. Sita Devi', facultyCount: 7, activeScholars: 20 },
+  { name: 'Political Science', total: 26, discipline: 'Arts', chairman: 'Dr. Vikram Singh', facultyCount: 8, activeScholars: 24 },
+  { name: 'Sociology', total: 24, discipline: 'Arts', chairman: 'Dr. Anjali Mehta', facultyCount: 7, activeScholars: 21 },
+  { name: 'Urdu', total: 15, discipline: 'Arts', chairman: 'Dr. Imran Khan', facultyCount: 5, activeScholars: 12 },
+  { name: 'Criminology and Forensic Science', total: 20, discipline: 'Arts', chairman: 'Dr. Kiran Bedi', facultyCount: 6, activeScholars: 18 },
+  { name: 'Psychology', total: 35, discipline: 'Arts', chairman: 'Dr. Mohan Agashe', facultyCount: 11, activeScholars: 30 },
+  { name: 'Journalism and Mass Communication', total: 29, discipline: 'Arts', chairman: 'Dr. Nidhi Razdan', facultyCount: 9, activeScholars: 26 },
+  { name: 'Yoga Science', total: 18, discipline: 'Arts', chairman: 'Dr. B.K.S. Iyengar', facultyCount: 6, activeScholars: 15 },
   // Science & Technology
-  { name: 'Biochemistry', total: 40, discipline: 'Science', chairman: 'Dr. Venkatraman Ramakrishnan' },
-  { name: 'Biotechnology', total: 38, discipline: 'Science', chairman: 'Dr. Kiran Mazumdar-Shaw' },
-  { name: 'Botany', total: 33, discipline: 'Science', chairman: 'Dr. Jagadish Chandra Bose' },
-  { name: 'Chemistry', total: 45, discipline: 'Science', chairman: 'Dr. C.N.R. Rao' },
-  { name: 'Computer Science', total: 55, discipline: 'Science', chairman: 'Dr. V. Rajaraman' },
-  { name: 'Environmental Science', total: 27, discipline: 'Science', chairman: 'Dr. Sunita Narain' },
-  { name: 'Food Technology', total: 23, discipline: 'Science', chairman: 'Dr. V. Prakash' },
-  { name: 'Mathematics', total: 48, discipline: 'Science', chairman: 'Dr. S. Ramanujan' },
-  { name: 'Microbiology', total: 31, discipline: 'Science', chairman: 'Dr. C. V. Raman' },
-  { name: 'Physics', total: 50, discipline: 'Science', chairman: 'Dr. Homi Bhabha' },
-  { name: 'Statistics', total: 36, discipline: 'Science', chairman: 'Dr. C.R. Rao' },
-  { name: 'Zoology', total: 34, discipline: 'Science', chairman: 'Dr. Salim Ali' },
+  { name: 'Biochemistry', total: 40, discipline: 'Science', chairman: 'Dr. Venkatraman Ramakrishnan', facultyCount: 12, activeScholars: 35 },
+  { name: 'Biotechnology', total: 38, discipline: 'Science', chairman: 'Dr. Kiran Mazumdar-Shaw', facultyCount: 11, activeScholars: 33 },
+  { name: 'Botany', total: 33, discipline: 'Science', chairman: 'Dr. Jagadish Chandra Bose', facultyCount: 10, activeScholars: 30 },
+  { name: 'Chemistry', total: 45, discipline: 'Science', chairman: 'Dr. C.N.R. Rao', facultyCount: 14, activeScholars: 40 },
+  { name: 'Computer Science', total: 55, discipline: 'Science', chairman: 'Dr. V. Rajaraman', facultyCount: 16, activeScholars: 50 },
+  { name: 'Environmental Science', total: 27, discipline: 'Science', chairman: 'Dr. Sunita Narain', facultyCount: 8, activeScholars: 25 },
+  { name: 'Food Technology', total: 23, discipline: 'Science', chairman: 'Dr. V. Prakash', facultyCount: 7, activeScholars: 20 },
+  { name: 'Mathematics', total: 48, discipline: 'Science', chairman: 'Dr. S. Ramanujan', facultyCount: 15, activeScholars: 42 },
+  { name: 'Microbiology', total: 31, discipline: 'Science', chairman: 'Dr. C. V. Raman', facultyCount: 9, activeScholars: 28 },
+  { name: 'Physics', total: 50, discipline: 'Science', chairman: 'Dr. Homi Bhabha', facultyCount: 15, activeScholars: 45 },
+  { name: 'Statistics', total: 36, discipline: 'Science', chairman: 'Dr. C.R. Rao', facultyCount: 10, activeScholars: 32 },
+  { name: 'Zoology', total: 34, discipline: 'Science', chairman: 'Dr. Salim Ali', facultyCount: 10, activeScholars: 31 },
   // Commerce & Management
-  { name: 'Commerce', total: 60, discipline: 'Commerce', chairman: 'Dr. R. K. Laxman' },
-  { name: 'Management Studies', total: 58, discipline: 'Commerce', chairman: 'Dr. Verghese Kurien' },
+  { name: 'Commerce', total: 60, discipline: 'Commerce', chairman: 'Dr. R. K. Laxman', facultyCount: 18, activeScholars: 55 },
+  { name: 'Management Studies', total: 58, discipline: 'Commerce', chairman: 'Dr. Verghese Kurien', facultyCount: 17, activeScholars: 52 },
   // Education
-  { name: 'Education', total: 42, discipline: 'Education', chairman: 'Dr. Sarvepalli Radhakrishnan' },
-  { name: 'Physical Education', total: 39, discipline: 'Education', chairman: 'Dr. P. T. Usha' },
+  { name: 'Education', total: 42, discipline: 'Education', chairman: 'Dr. Sarvepalli Radhakrishnan', facultyCount: 13, activeScholars: 38 },
+  { name: 'Physical Education', total: 39, discipline: 'Education', chairman: 'Dr. P. T. Usha', facultyCount: 12, activeScholars: 35 },
   // Fine Arts
-  { name: 'Applied Art', total: 19, discipline: 'Fine Arts', chairman: 'Dr. M.F. Husain' },
-  { name: 'Painting', total: 21, discipline: 'Fine Arts', chairman: 'Dr. Raja Ravi Varma' },
-  { name: 'Sculpture', total: 17, discipline: 'Fine Arts', chairman: 'Dr. Ramkinkar Baij' },
-  { name: 'Animation and Multimedia', total: 28, discipline: 'Fine Arts', chairman: 'Dr. G. Aravindan' },
+  { name: 'Applied Art', total: 19, discipline: 'Fine Arts', chairman: 'Dr. M.F. Husain', facultyCount: 6, activeScholars: 16 },
+  { name: 'Painting', total: 21, discipline: 'Fine Arts', chairman: 'Dr. Raja Ravi Varma', facultyCount: 7, activeScholars: 18 },
+  { name: 'Sculpture', total: 17, discipline: 'Fine Arts', chairman: 'Dr. Ramkinkar Baij', facultyCount: 5, activeScholars: 15 },
+  { name: 'Animation and Multimedia', total: 28, discipline: 'Fine Arts', chairman: 'Dr. G. Aravindan', facultyCount: 8, activeScholars: 25 },
 ];
 
 
@@ -214,7 +215,7 @@ export const notifications: Notification[] = [
 
 export const evaluations: Evaluation[] = [
     { id: 'eval-1', thesisId: 'thesis-001', examinerId: 'ex-1', reportType: 'Final', submittedOn: '2023-11-15T10:00:00Z', score: 88, fileUrl: '/mock-eval-1.pdf', remarks: 'Excellent work, minor revisions suggested in chapter 3.', status: 'Submitted' },
-    { id: 'eval-2', thesisId: 'thesis-002', examinerId: 'ex-3', reportType: 'Final', submittedOn: '2023-09-20T11:00:00Z', score: 92, fileUrl: '/mock-eval-2.pdf', remarks: 'Ready for award.', status: 'Reviewed' },
+    { id: 'eval-2', thesisId: 'thesis-002', examinerId: 'ex-7', reportType: 'Final', submittedOn: '2023-09-20T11:00:00Z', score: 92, fileUrl: '/mock-eval-2.pdf', remarks: 'Ready for award.', status: 'Reviewed' },
     { id: 'eval-3', thesisId: 'thesis-004', examinerId: 'ex-5', reportType: 'Final', submittedOn: '2023-09-25T15:00:00Z', score: 85, fileUrl: '/mock-eval-3.pdf', remarks: 'Well-researched, but the conclusion needs to be stronger.', status: 'Submitted' },
      { id: 'eval-4', thesisId: 'thesis-001', examinerId: 'ex-2', reportType: 'Final', submittedOn: '2023-11-16T14:00:00Z', score: 90, fileUrl: '/mock-eval-4.pdf', remarks: 'The work is of high quality and suitable for publication.', status: 'Submitted' },
 ];
