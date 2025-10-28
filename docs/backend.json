@@ -250,6 +250,28 @@
         "lastUpdated": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "guideId", "scholarId", "title", "assignedDate", "status"]
+    },
+     "Milestone": {
+      "title": "Milestone",
+      "type": "object",
+      "description": "Represents a research milestone for a scholar.",
+      "properties": {
+        "id": { "type": "string" },
+        "guideId": { "type": "string" },
+        "scholarId": { "type": "string" },
+        "milestoneType": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "assignedDate": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "scholarFileURL": { "type": "string" },
+        "guideRemarks": { "type": "string" },
+        "guideFileURL": { "type": "string" },
+        "status": { "type": "string" },
+        "approvalDate": { "type": "string", "format": "date-time" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "guideId", "scholarId", "title", "milestoneType", "status"]
     }
   },
   "auth": {
@@ -276,6 +298,12 @@
         "$ref": "#/entities/Assignment"
       },
       "description": "Stores assignments from guides to scholars."
+    },
+     "/milestones/{milestoneId}": {
+      "schema": {
+        "$ref": "#/entities/Milestone"
+      },
+      "description": "Stores research milestones for scholars, managed by guides."
     }
   }
 }

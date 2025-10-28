@@ -1,128 +1,102 @@
 /**
- * @fileoverview Firestore Security Rules for Davangere University Thesis Tracker (DU-TTES).
+ * @file Firestore Security Rules for Davangere University Thesis Tracker (DU-TTES)
  *
- * Core Philosophy:
- * This ruleset enforces a role-based access control model. Scholars and Guides can only access their own documents.
- *
- * Data Structure:
- * - /scholars/{scholarId}: Stores individual scholar data.  Accessible by the scholar themselves and their assigned guide.
- * - /guides/{guideId}: Stores individual guide data. Accessible only by the guide themselves.
- *
- * Key Security Decisions:
- * - Scholars can only be created by themselves.
- * - Guides can only be created by themselves.
- * - Listing all guides is not permitted due to the absence of admin roles.
- *
- * Denormalization for Authorization:
- * - The `scholars` collection includes the `guideId` field to determine if a guide has access to a scholar's data,
- *   avoiding the need to query the `guides` collection.
+ * @corePhilosophy: This ruleset enforces a role-based access control (RBAC) system where users can only access data related to their role (scholar or guide). It prioritizes data ownership and prevents unauthorized access to sensitive information.
+ * @dataStructure:
+ *   - /scholars/{scholarId}: Stores scholar profiles, accessible only to the scholar themselves and their assigned guide.
+ *   - /guides/{guideId}: Stores guide profiles, accessible only to the guide themselves.
+ *   - /assignments/{assignmentId}: Stores assignments, accessible to the assigned scholar and the assigning guide.
+ * @keySecurityDecisions:
+ *   - Scholars and guides can only read/write their own profiles, and guides can manage assignments for their scholars.
+ *   - Listing of all users (scholars or guides) is disallowed.
+ * @denormalizationForAuthorization: The `scholars` collection contains a `guideId` field, which is used to efficiently authorize access for guides to the scholars they supervise.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows scholars and guides to read and write their own scholar documents. Guides can read scholars documents they are assigned to.
+     * @description Grants access to scholar documents based on ownership and guide association.
      * @path /scholars/{scholarId}
-     * @allow (get, update, delete) if isSignedIn() && (isOwner(scholarId) || isAssignedGuide(resource.data.guideId));
-     * @allow (create) if isSignedIn() && isOwner(scholarId) && isValidNewScholarData();
-     * @allow (list) if isSignedIn() && isOwner(scholarId);
-     * @deny (create, update, delete) if !isSignedIn();
-     * @deny (create) if !isValidNewScholarData();
-     * @deny (get, list) if !isSignedIn()
-     * @deny (update) if !isExistingOwner(scholarId);
-     * @deny (delete) if !isExistingOwner(scholarId);
-     * @principle Enforces document ownership and guide assignment for writes.
+     * @allow (get, update, delete) if request.auth.uid == scholarId || isGuideForScholar(scholarId)
+     * @allow (create) if request.auth.uid == request.resource.data.id
+     * @allow (list) if isOwner(scholarId)
+     * @deny (create) if request.auth.uid != request.resource.data.id
+     * @deny (create, update, delete) if request.auth.uid != scholarId && !isGuideForScholar(scholarId)
+     * @principle Enforces document ownership and guide-scholar relationship.
      */
     match /scholars/{scholarId} {
-      // Helper function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
+      allow get: if isSignedIn() && (request.auth.uid == scholarId || isGuideForScholar(scholarId));
+      allow list: if false; // Listing scholars is not allowed
+
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.id;
+      allow update: if isSignedIn() && (isExistingOwner(scholarId) || isExistingGuideForScholar(scholarId)) && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && (isExistingOwner(scholarId) || isExistingGuideForScholar(scholarId));
+      
+      function isGuideForScholar(scholarId) {
+        return isSignedIn() && exists(/databases/$(database)/documents/guides/$(request.auth.uid)) && get(/databases/$(database)/documents/scholars/$(scholarId)).data.guideId == request.auth.uid;
       }
-
-      // Helper function to check if the user is the owner of the document
-      function isOwner(scholarId) {
-        return request.auth.uid == scholarId;
+      function isExistingGuideForScholar(scholarId) {
+        return isGuideForScholar(scholarId) && resource != null;
       }
-
-      // Helper function to check if the user is the assigned guide of the scholar
-      function isAssignedGuide(guideId) {
-        return request.auth.uid == guideId;
-      }
-
-      // Helper function to check if the document exists and the user is the owner
-      function isExistingOwner(scholarId) {
-        return isSignedIn() && isOwner(scholarId) && resource != null;
-      }
-
-      // Helper function to check if new scholar data is valid on create.
-      // Currently, only the id and potential relational fields are checked.
-      function isValidNewScholarData() {
-        return request.resource.data.id == request.auth.uid;
-      }
-
-      // Allow read access to authenticated users who either own the document or are assigned as the guide
-      allow get: if isSignedIn() && (isOwner(scholarId) || isAssignedGuide(resource.data.guideId));
-      allow list: if isSignedIn() && (isOwner(scholarId) || request.auth.uid == request.query.guideId);
-
-      // Allow create if the user is signed in and the scholarId matches the authenticated user's ID and the new data is valid
-      allow create: if isSignedIn() && isOwner(scholarId) && isValidNewScholarData();
-
-      // Allow update if the user is signed in and is the owner of the document
-      allow update: if isExistingOwner(scholarId);
-
-      // Allow delete if the user is signed in and is the owner of the document
-      allow delete: if isExistingOwner(scholarId);
     }
 
     /**
-     * @description Allows guides to read and write their own guide documents.
+     * @description Grants access to guide documents based on ownership.
      * @path /guides/{guideId}
-     * @allow (get, update, delete) if isSignedIn() && isOwner(guideId);
-     * @allow (create) if isSignedIn() && isOwner(guideId) && isValidNewGuideData();
-     * @allow (list) if false; // Listing all guides is not allowed.
-     * @deny (create, update, delete) if !isSignedIn();
-     * @deny (create) if !isValidNewGuideData();
-     * @deny (update) if !isExistingOwner(guideId);
-     * @deny (delete) if !isExistingOwner(guideId);
-     * @principle Enforces document ownership for writes and restricts listing of all guides.
+     * @allow (get, update, delete) if request.auth.uid == guideId
+     * @allow (create) if request.auth.uid == request.resource.data.id
+     * @allow (list) if isOwner(guideId)
+     * @deny (create) if request.auth.uid != request.resource.data.id
+     * @deny (create, update, delete) if request.auth.uid != guideId
+     * @principle Enforces document ownership for guides.
      */
     match /guides/{guideId} {
-      // Helper function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      // Helper function to check if the user is the owner of the document
-      function isOwner(guideId) {
-        return request.auth.uid == guideId;
-      }
-
-      // Helper function to check if the document exists and the user is the owner
-      function isExistingOwner(guideId) {
-        return isSignedIn() && isOwner(guideId) && resource != null;
-      }
-
-      // Helper function to check if new guide data is valid on create.
-      // Currently, only the id is checked.
-      function isValidNewGuideData() {
-        return request.resource.data.id == request.auth.uid;
-      }
-
-      // Allow read access to authenticated users who own the document
       allow get: if isSignedIn() && isOwner(guideId);
+      allow list: if false; // Listing guides is not allowed
 
-      // Listing all guides is not allowed
-      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.id;
+      allow update: if isSignedIn() && isExistingOwner(guideId) && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && isExistingOwner(guideId);
+    }
 
-      // Allow create if the user is signed in and the guideId matches the authenticated user's ID and the new data is valid
-      allow create: if isSignedIn() && isOwner(guideId) && isValidNewGuideData();
+    /**
+     * @description Grants access to assignment documents based on guide-scholar relationship.
+     * @path /assignments/{assignmentId}
+     * @allow (get, update, delete) if isGuideForAssignment(assignmentId) || isScholarForAssignment(assignmentId)
+     * @allow (create) if request.auth.uid == request.resource.data.guideId
+     * @allow (list) if isGuideForAssignment(assignmentId) || isScholarForAssignment(assignmentId)
+     * @deny (create) if request.auth.uid != request.resource.data.guideId
+     * @deny (create, update, delete) if !isGuideForAssignment(assignmentId) && !isScholarForAssignment(assignmentId)
+     * @principle Enforces access based on guide-scholar assignment.
+     */
+    match /assignments/{assignmentId} {
+      allow get: if isSignedIn() && (isGuideForAssignment(assignmentId) || isScholarForAssignment(assignmentId));
+      allow list: if isSignedIn() && (isGuideForAssignment(assignmentId) || isScholarForAssignment(assignmentId));
 
-      // Allow update if the user is signed in and is the owner of the document
-      allow update: if isExistingOwner(guideId);
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.guideId;
+      allow update: if isSignedIn() && (isGuideForAssignment(assignmentId) || isScholarForAssignment(assignmentId));
+      allow delete: if isSignedIn() && isGuideForAssignment(assignmentId);
 
-      // Allow delete if the user is signed in and is the owner of the document
-      allow delete: if isExistingOwner(guideId);
+      function isGuideForAssignment(assignmentId) {
+        return isSignedIn() && get(/databases/$(database)/documents/assignments/$(assignmentId)).data.guideId == request.auth.uid;
+      }
+
+      function isScholarForAssignment(assignmentId) {
+        return isSignedIn() && get(/databases/$(database)/documents/assignments/$(assignmentId)).data.scholarId == request.auth.uid;
+      }
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
     }
   }
 }

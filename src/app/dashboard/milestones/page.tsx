@@ -21,6 +21,8 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Milestone, PlusCircle } from 'lucide-react';
 
 const milestones: ThesisMilestone[] = ['Proposal', 'Synopsis', 'Final', 'Viva'];
 
@@ -71,11 +73,16 @@ export default function MilestonesPage() {
 
   return (
     <div className="space-y-6">
-       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Thesis Milestones</h1>
-        <p className="text-muted-foreground">
-          Track the progress of theses across different milestones.
-        </p>
+       <div className="flex justify-between items-center">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2"><Milestone /> Research Milestones</h1>
+                <p className="text-muted-foreground">
+                Monitor progress and approve milestone submissions.
+                </p>
+            </div>
+             <Button>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Milestone
+            </Button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -116,13 +123,14 @@ export default function MilestonesPage() {
                       <TableHead>Thesis Title</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Submitted On</TableHead>
+                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {milestone.theses.map(thesis => (
                       <TableRow key={thesis.id}>
                         <TableCell>
-                           <Link href={`/dashboard/theses/${thesis.id}`} className="font-medium text-blue-800 dark:text-blue-400 hover:underline">
+                           <Link href={`/dashboard/guide/scholar/${thesis.id}`} className="font-medium text-blue-800 dark:text-blue-400 hover:underline">
                             {thesis.scholar.name}
                           </Link>
                         </TableCell>
@@ -131,6 +139,9 @@ export default function MilestonesPage() {
                           <Badge variant={getBadgeVariant(thesis.status)}>{thesis.status}</Badge>
                         </TableCell>
                         <TableCell>{new Date(thesis.submissionDate).toLocaleDateString()}</TableCell>
+                        <TableCell>
+                            <Button variant="ghost" size="sm">View Details</Button>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
