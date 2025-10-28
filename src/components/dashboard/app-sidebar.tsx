@@ -10,7 +10,7 @@ import {
     SidebarMenuButton,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Bell, BookCopy, GraduationCap, Home, Settings, User as UserIcon, BarChart, FileUp, Users, Milestone, Building, Brain, Lightbulb, BookOpen, FolderKanban, FileCheck, MessageSquare } from 'lucide-react';
+import { Bell, BookCopy, GraduationCap, Home, Settings, User as UserIcon, BarChart, FileUp, Users, Milestone, Building, Brain, Lightbulb, BookOpen, FolderKanban, FileCheck, MessageSquare, Award } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
@@ -190,6 +190,14 @@ export function AppSidebar() {
                     <Link href="/dashboard/registrar/scholars">
                         <Users />
                         <span>Scholars Directory</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/awarded-scholars">
+                        <Award />
+                        <span>Awarded Scholars</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
