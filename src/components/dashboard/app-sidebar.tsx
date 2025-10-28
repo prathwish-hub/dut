@@ -250,7 +250,15 @@ export function AppSidebar() {
                  <SidebarMenuButton asChild>
                     <Link href="/dashboard/research-evaluator/scholars">
                         <Users />
-                        <span>Scholars</span>
+                        <span>My Scholars</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/research-evaluator/all-scholars">
+                        <Users />
+                        <span>All Scholars</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

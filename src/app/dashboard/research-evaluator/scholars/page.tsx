@@ -47,7 +47,7 @@ export default function EvaluatorScholarsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Scholars</h1>
+        <h1 className="text-3xl font-bold tracking-tight">My Scholars</h1>
         <p className="text-muted-foreground">
           A list of all scholars whose theses you are evaluating or have evaluated.
         </p>
