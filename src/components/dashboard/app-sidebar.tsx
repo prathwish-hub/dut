@@ -247,6 +247,14 @@ export function AppSidebar() {
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                  <Link href="/dashboard/vc/evaluations">
+                    <FileCheck />
+                    <span>Evaluations</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
                <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                     <Link href="/dashboard/vc/scholars">
