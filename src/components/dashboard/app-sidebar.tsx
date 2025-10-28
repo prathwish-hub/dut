@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -175,6 +176,14 @@ export function AppSidebar() {
 
           {isRegistrarOrVC && (
             <>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/personal">
+                        <UserIcon />
+                        <span>Personal Profile</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                  <SidebarMenuButton asChild>
                     <Link href="/dashboard/theses">
