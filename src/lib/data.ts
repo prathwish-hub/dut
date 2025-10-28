@@ -2,12 +2,17 @@
 import type { Thesis, User, Activity, Examiner, Notification } from '@/lib/types';
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40' },
+  { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40', department: 'Computer Science', prn: 'PRN2021001', joinedYear: 2021, status: 'Under Review', isVerified: true, thesisId: 'thesis-001' },
   { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user2/40/40' },
   { id: 'user-3', name: 'Mr. Rajesh Kumar', role: 'Registrar', avatarUrl: 'https://picsum.photos/seed/user3/40/40', email: 'registrar@davangere.edu' },
   { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40', email: 'vc@davangere.edu' },
   { id: 'user-5', name: 'Dr. Neha Bhatia', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user5/40/40' },
   { id: 'user-6', name: 'Dr. Kiran Rao', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user6/40/40' },
+  { id: 'user-7', name: 'Divya Patel', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar4/40/40', department: 'Physics', prn: 'PRN2020002', joinedYear: 2020, status: 'Awarded', isVerified: true, thesisId: 'thesis-002' },
+  { id: 'user-8', name: 'Ravi Mehta', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar7/40/40', department: 'Commerce', prn: 'PRN2019003', joinedYear: 2019, status: 'Active', isVerified: true, thesisId: 'thesis-003' },
+  { id: 'user-9', name: 'Chetan Reddy', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar3/40/40', department: 'English', prn: 'PRN2022004', joinedYear: 2022, status: 'Under Review', isVerified: false, thesisId: 'thesis-004' },
+  { id: 'user-10', name: 'Eshan Jain', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar5/40/40', department: 'Management Studies', prn: 'PRN2021005', joinedYear: 2021, status: 'Active', isVerified: true, thesisId: 'thesis-005' },
+  { id: 'user-11', name: 'Bhavna Gupta', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar2/40/40', department: 'Biotechnology', prn: 'PRN2022006', joinedYear: 2022, status: 'Under Review', isVerified: false, thesisId: 'thesis-006' },
 ];
 
 export const examiners: Examiner[] = [
@@ -80,7 +85,7 @@ export const theses: Thesis[] = [
     submissionDate: '2023-09-15',
     submissionMonth: 'Sep',
     plagiarismScore: 5,
-    guide: users[1],
+    guide: users.find(u => u.id === 'user-2')!,
     abstract: 'A critical analysis of post-colonial themes and narrative structures in the works of prominent modern Indian authors, examining the evolution of national identity.',
     milestone: 'Viva',
     internalExaminer: examiners[4],
@@ -97,7 +102,7 @@ export const theses: Thesis[] = [
     submissionDate: '2023-10-20',
     submissionMonth: 'Oct',
     plagiarismScore: 10,
-    guide: users[1],
+    guide: users.find(u => u.id === 'user-2')!,
     abstract: 'This research focuses on the challenges and solutions for integrating large-scale renewable energy sources into existing smart grid infrastructures.',
     milestone: 'Final',
     thesisURL: '/mock-thesis-5.pdf',
@@ -112,7 +117,7 @@ export const theses: Thesis[] = [
     submissionDate: '2023-10-22',
     submissionMonth: 'Oct',
     plagiarismScore: 8,
-    guide: users[1],
+    guide: users.find(u => u.id === 'user-2')!,
     abstract: 'An in-depth study into the genetic markers and pathways that contribute to drought resistance in various cultivars of maize, aiming to inform breeding programs.',
     milestone: 'Final',
     thesisURL: '/mock-thesis-6.pdf',

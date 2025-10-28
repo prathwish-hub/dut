@@ -105,7 +105,7 @@ export default function ScholarDetailPage() {
         </Avatar>
         <div>
           <h1 className="text-3xl font-bold">{scholar.name}</h1>
-          <p className="text-muted-foreground">{thesis?.department || 'Department not specified'}</p>
+          <p className="text-muted-foreground">{scholar.department || 'Department not specified'}</p>
         </div>
         <div className="ml-auto">
             <Button variant="outline">

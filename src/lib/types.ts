@@ -51,6 +51,15 @@ export type User = {
   role: 'Scholar' | 'Guide' | 'Registrar' | 'VC';
   avatarUrl: string;
   email?: string;
+  department?: string;
+  prn?: string;
+  trn?: string;
+  guideId?: string;
+  joinedYear?: number;
+  contact?: string;
+  status?: 'Active' | 'Under Review' | 'Awarded' | 'Dropped';
+  isVerified?: boolean;
+  thesisId?: string;
 };
 
 export type Activity = {

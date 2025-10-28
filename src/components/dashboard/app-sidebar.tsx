@@ -257,7 +257,7 @@ export function AppSidebar() {
               </SidebarMenuItem>
                <SidebarMenuItem>
                 <SidebarMenuButton asChild>
-                    <Link href="/dashboard/registrar/scholars">
+                    <Link href="/dashboard/vc/scholars">
                         <Users />
                         <span>Scholars Directory</span>
                     </Link>
