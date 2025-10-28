@@ -185,6 +185,22 @@ export function AppSidebar() {
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/scholars">
+                        <Users />
+                        <span>Scholars Directory</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/guides-list">
+                        <GraduationCap />
+                        <span>Guides Directory</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                     <Link href="/dashboard/milestones">
@@ -206,14 +222,6 @@ export function AppSidebar() {
                     <Link href="/dashboard/departments">
                         <Building />
                         <span>Departments</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                    <Link href="/dashboard/registrar/guides-list">
-                        <GraduationCap />
-                        <span>Guides Directory</span>
                     </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
