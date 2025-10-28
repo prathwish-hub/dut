@@ -1,0 +1,20 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "theses",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "scholarId", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "activityLogs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "timestamp", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

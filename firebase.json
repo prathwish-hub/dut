@@ -1,4 +1,8 @@
 {
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
   "functions": [
     {
       "source": "functions",
@@ -12,19 +16,15 @@
       "runtime": "nodejs20"
     }
   ],
-  "firestore": {
-    "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
-  },
   "emulators": {
-    "auth": {
-      "port": 9099
+    "functions": {
+      "port": 5001
     },
     "firestore": {
       "port": 8080
     },
-    "functions": {
-      "port": 5001
+    "auth": {
+      "port": 9099
     },
     "ui": {
       "enabled": true
