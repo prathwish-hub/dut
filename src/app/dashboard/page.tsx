@@ -76,7 +76,7 @@ export default function DashboardPage() {
       return { text: status, variant: getBadgeVariant(status) };
     }
     if (status === 'Submitted') {
-      return { text: 'Submitted', variant: getBadgeVariant(status) };
+      return { text: status, variant: getBadgeVariant(status) };
     }
     return { text: 'Under Review', variant: 'secondary' };
   };
