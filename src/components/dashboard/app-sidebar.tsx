@@ -10,7 +10,7 @@ import {
     SidebarMenuButton,
     SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Bell, BookCopy, GraduationCap, Home, Settings, User as UserIcon, BarChart, FileUp, Users, Milestone, Building, Brain, Lightbulb, BookOpen, FolderKanban, FileCheck, MessageSquare, Award } from 'lucide-react';
+import { Bell, BookCopy, GraduationCap, Home, Settings, User as UserIcon, BarChart, FileUp, Users, Milestone, Building, Brain, Lightbulb, BookOpen, FolderKanban, FileCheck, MessageSquare, Award, Shield } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '../ui/badge';
 import Link from 'next/link';
@@ -31,7 +31,9 @@ export function AppSidebar() {
 
   const isScholar = currentUser?.role === 'Scholar';
   const isGuide = currentUser?.role === 'Guide';
-  const isRegistrarOrVC = currentUser?.role === 'Registrar' || currentUser?.role === 'VC';
+  const isRegistrar = currentUser?.role === 'Registrar';
+  const isVC = currentUser?.role === 'VC';
+
 
   const mainDashboardLink = "/dashboard";
 
@@ -165,7 +167,7 @@ export function AppSidebar() {
             </>
           )}
 
-          {isRegistrarOrVC && (
+          {isRegistrar && (
             <>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
@@ -234,6 +236,76 @@ export function AppSidebar() {
               </SidebarMenuItem>
             </>
           )}
+          
+          {isVC && (
+             <>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/vc/personal">
+                        <UserIcon />
+                        <span>Personal Profile</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/theses">
+                        <BookCopy />
+                        <span>All Theses</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/scholars">
+                        <Users />
+                        <span>Scholars Directory</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/awarded-scholars">
+                        <Award />
+                        <span>Awarded Scholars</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/registrar/guides-list">
+                        <GraduationCap />
+                        <span>Guides Directory</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/analytics">
+                        <BarChart />
+                        <span>Analytics</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                 <SidebarMenuButton asChild>
+                    <Link href="/dashboard/departments">
+                        <Building />
+                        <span>Departments</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild>
+                    <Link href="/dashboard/examiners">
+                        <Shield />
+                        <span>Examiners</span>
+                    </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </>
+          )}
+
 
            <SidebarMenuItem>
             <SidebarMenuButton asChild>

@@ -4,7 +4,7 @@ export const users: User[] = [
   { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40' },
   { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user2/40/40' },
   { id: 'user-3', name: 'Mr. Rajesh Kumar', role: 'Registrar', avatarUrl: 'https://picsum.photos/seed/user3/40/40', email: 'registrar@davangere.edu' },
-  { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40' },
+  { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40', email: 'vc@davangere.edu' },
 ];
 
 export const examiners: Examiner[] = [
@@ -26,7 +26,7 @@ export const theses: Thesis[] = [
     title: 'Advanced AI in Agricultural Drone Technology',
     scholar: { name: 'Aarav Sharma', avatarUrl: 'https://picsum.photos/seed/scholar1/40/40' },
     department: 'Computer Science',
-    status: 'With Evaluator',
+    status: 'With VC',
     submissionDate: '2023-10-26',
     plagiarismScore: 12,
     guide: users[1],
@@ -40,7 +40,7 @@ export const theses: Thesis[] = [
     title: 'The Genetic Basis of Drought Resistance in Maize',
     scholar: { name: 'Bhavna Gupta', avatarUrl: 'https://picsum.photos/seed/scholar2/40/40' },
     department: 'Biotechnology',
-    status: 'With Evaluator',
+    status: 'With VC',
     submissionDate: '2023-10-22',
     plagiarismScore: 8,
     guide: users[1],

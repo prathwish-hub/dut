@@ -1,11 +1,10 @@
 
-
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { theses as allTheses } from '@/lib/data';
-import type { Thesis } from '@/lib/types';
+import { theses as allTheses, users } from '@/lib/data';
+import type { Thesis, User } from '@/lib/types';
 import {
   Card,
   CardHeader,
@@ -22,13 +21,15 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import ThesisDetailView from '@/components/dashboard/thesis-detail-view';
 import { activityLog } from '@/lib/data';
-import { Download } from 'lucide-react';
+import { Download, Award } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ThesisDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const id = params?.id as string;
 
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [thesis, setThesis] = useState<Thesis | undefined>(undefined);
   const [feedback, setFeedback] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -37,6 +38,16 @@ export default function ThesisDetailPage() {
   const { toast } = useToast();
 
   useEffect(() => {
+    const storedUser = localStorage.getItem('currentUser');
+    if (storedUser) {
+        const user = JSON.parse(storedUser);
+        setCurrentUser(user);
+        if (user.role === 'VC') {
+            router.replace(`/dashboard/vc/theses/${id}`);
+            return;
+        }
+    }
+
     if (id) {
       const foundThesis = allTheses.find((t) => t.id === id);
       setThesis(foundThesis);
@@ -44,7 +55,7 @@ export default function ThesisDetailPage() {
         setStatus(foundThesis.status);
       }
     }
-  }, [id]);
+  }, [id, router]);
 
 
   const handleAction = async (action: 'Approved' | 'Rejected') => {
