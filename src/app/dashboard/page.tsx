@@ -1,70 +1,66 @@
+
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type { User, Thesis, Activity } from '@/lib/types';
 import { users, theses as allTheses, activityLog } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { FileUp, BookOpen, Users, CheckCircle, XCircle, Hourglass, GraduationCap } from 'lucide-react';
+import { FileUp, BookOpen, Users, CheckCircle, Hourglass, GraduationCap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ActivityFeed } from '@/components/dashboard/activity-feed';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RecentSubmissions } from '@/components/dashboard/recent-submissions';
 import { OverviewChart } from '@/components/dashboard/overview-chart';
-import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [scholarThesis, setScholarThesis] = useState<Thesis | null | undefined>(undefined);
-  const [scholarActivity, setScholarActivity] = useState<Activity[]>([]);
-  const [guideTheses, setGuideTheses] = useState<Thesis[]>([]);
-  const [guideActivity, setGuideActivity] = useState<Activity[]>([]);
-  const [isClient, setIsClient] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    setIsClient(true);
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
       const user = JSON.parse(storedUser) as User;
       setCurrentUser(user);
-
-      if (user.role === 'Scholar') {
-        const thesis = allTheses.find(t => t.scholar.name === user.name);
-        setScholarThesis(thesis);
-        if (thesis) {
-          const activity = activityLog.filter(a => a.user.name === user.name || a.details?.includes(thesis.title));
-          setScholarActivity(activity);
-        }
-      } else if (user.role === 'Guide') {
-        const theses = allTheses.filter(t => t.guide.id === user.id);
-        setGuideTheses(theses);
-        const guideScholarNames = theses.map(t => t.scholar.name);
-        const activity = activityLog.filter(a => guideScholarNames.includes(a.user.name));
-        setGuideActivity(activity.slice(0, 5));
-      } else if (user.role === 'VC') {
+      
+      // Role-based redirection
+      if (user.role === 'VC') {
         router.replace('/dashboard/vc');
+      } else if (user.role === 'Scholar') {
+        // Scholar stays here, logic is handled below
+      } else if (user.role === 'Guide') {
+         // Guide stays here
+      } else if (user.role === 'Registrar') {
+        // Registrar stays here
       }
+    } else {
+      router.replace('/login');
     }
+    setIsLoading(false);
   }, [router]);
 
-  const universityStats = useMemo(() => {
-    if (!currentUser || (currentUser.role !== 'Registrar')) return null;
-
-    const totalTheses = allTheses.length;
-    const totalScholars = new Set(allTheses.map(t => t.scholar.name)).size;
-    const totalGuides = users.filter(u => u.role === 'Guide').length;
-    const pendingAssignments = allTheses.filter(t => t.status === 'With Registrar' && !t.internalExaminer).length;
-
-    return { totalTheses, totalScholars, totalGuides, pendingAssignments };
-  }, [currentUser]);
-
+  const scholarThesis = allTheses.find(t => t.scholar.name === currentUser?.name);
+  const scholarActivity = activityLog.filter(a => a.user.name === currentUser?.name || (scholarThesis && a.details?.includes(scholarThesis.title)));
+  
+  const guideTheses = allTheses.filter(t => t.guide.id === currentUser?.id);
+  const guideScholarNames = guideTheses.map(t => t.scholar.name);
+  const guideActivity = activityLog.filter(a => guideScholarNames.includes(a.user.name)).slice(0, 5);
+  
+  const universityStats = {
+    totalTheses: allTheses.length,
+    totalScholars: users.filter(u => u.role === 'Scholar').length,
+    totalGuides: users.filter(u => u.role === 'Guide').length,
+    pendingAssignments: allTheses.filter(t => t.status === 'With Registrar' && !t.internalExaminer).length,
+  };
 
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case 'Approved':
+      case 'Awarded':
         return 'success' as any;
       case 'Rejected':
         return 'destructive';
@@ -73,148 +69,146 @@ export default function DashboardPage() {
     }
   };
 
-  if (!isClient || !currentUser) {
+  if (isLoading || !currentUser) {
     return (
       <div className="space-y-8">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-48 w-full" />
         <div className="grid gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-                <Skeleton className="h-72 w-full" />
-            </div>
-            <div>
-                <Skeleton className="h-72 w-full" />
-            </div>
+          <div className="lg:col-span-2">
+            <Skeleton className="h-72 w-full" />
+          </div>
+          <div>
+            <Skeleton className="h-72 w-full" />
+          </div>
         </div>
       </div>
     );
   }
 
+  // --- Render specific dashboard based on role ---
+
   if (currentUser.role === 'Scholar') {
     return (
       <div className="space-y-8">
         <div>
-            <h1 className="text-3xl font-bold tracking-tight">Welcome, {currentUser.name}</h1>
-            <p className="text-muted-foreground">Here's the current status of your thesis submission.</p>
+          <h1 className="text-3xl font-bold tracking-tight">Welcome, {currentUser.name}</h1>
+          <p className="text-muted-foreground">Here's the current status of your thesis submission.</p>
         </div>
         
-        {scholarThesis === undefined && <Skeleton className="h-48 w-full" />}
-
         {scholarThesis ? (
-            <div className="grid gap-8 lg:grid-cols-3">
-              <div className="lg:col-span-2 space-y-8">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>My Thesis Status</CardTitle>
-                    <CardDescription>{scholarThesis.title}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                     <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Current Status</span>
-                        <Badge variant={getBadgeVariant(scholarThesis.status)}>{scholarThesis.status}</Badge>
-                     </div>
-                     <Separator />
-                      <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Submission Date</span>
-                        <span>{new Date(scholarThesis.submissionDate).toLocaleDateString()}</span>
-                     </div>
-                     <Separator />
-                      <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Plagiarism Score</span>
-                        <span>{scholarThesis.plagiarismScore}%</span>
-                     </div>
-                  </CardContent>
-                </Card>
-              </div>
-              <div>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Activity Log</CardTitle>
-                        <CardDescription>A timeline of your submission process.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <ActivityFeed activities={scholarActivity} />
-                    </CardContent>
-                </Card>
-              </div>
+          <div className="grid gap-8 lg:grid-cols-3">
+            <div className="lg:col-span-2 space-y-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle>My Thesis Status</CardTitle>
+                  <CardDescription>{scholarThesis.title}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Current Status</span>
+                    <Badge variant={getBadgeVariant(scholarThesis.status)}>{scholarThesis.status}</Badge>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Submission Date</span>
+                    <span>{new Date(scholarThesis.submissionDate).toLocaleDateString()}</span>
+                  </div>
+                  <Separator />
+                   <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Your final awarded certificate will be available here upon approval.</span>
+                        <Button size="sm" disabled={scholarThesis.status !== 'Awarded'}>Download Certificate</Button>
+                    </div>
+                </CardContent>
+              </Card>
             </div>
+            <div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Activity Log</CardTitle>
+                  <CardDescription>A timeline of your submission process.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ActivityFeed activities={scholarActivity} />
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         ) : (
-            scholarThesis === null && (
-                <Card className="text-center p-8">
-                    <CardHeader>
-                        <FileUp className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <CardTitle className="mt-4">No Thesis Submitted</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground mb-4">You have not submitted a thesis yet. Get started by clicking the button below.</p>
-                        <Button asChild>
-                            <Link href="/dashboard/submit">Submit Your Thesis</Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-            )
+          <Card className="text-center p-8">
+            <CardHeader>
+              <FileUp className="mx-auto h-12 w-12 text-muted-foreground" />
+              <CardTitle className="mt-4">No Thesis Submitted</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-4">You have not submitted a thesis yet. Get started by clicking the button below.</p>
+              <Button asChild>
+                <Link href="/dashboard/submit">Submit Your Thesis</Link>
+              </Button>
+            </CardContent>
+          </Card>
         )}
       </div>
     );
   }
 
   if (currentUser.role === 'Guide') {
-      const thesesUnderReview = guideTheses.filter(t => ['With Guide', 'With Registrar', 'Evaluation Pending'].includes(t.status)).length;
-      const approvedCount = guideTheses.filter(t => t.status === 'Approved').length;
+    const thesesUnderReview = guideTheses.filter(t => ['With Guide', 'With Registrar', 'Evaluation Pending'].includes(t.status)).length;
+    const approvedCount = guideTheses.filter(t => t.status === 'Approved' || t.status === 'Awarded').length;
 
     return (
-        <div className="space-y-8">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">Guide Dashboard</h1>
-                <p className="text-muted-foreground">Overview of your scholars and their thesis progress.</p>
-            </div>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Scholars</CardTitle>
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{guideTheses.length}</div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Under Review</CardTitle>
-                        <BookOpen className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{thesesUnderReview}</div>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Approved Theses</CardTitle>
-                        <CheckCircle className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{approvedCount}</div>
-                    </CardContent>
-                </Card>
-            </div>
-             <div className="grid gap-8 lg:grid-cols-3">
-                <div className="lg:col-span-2">
-                   <RecentSubmissions theses={guideTheses} />
-                </div>
-                <div>
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Recent Activity</CardTitle>
-                            <CardDescription>Recent activities from your scholars.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <ActivityFeed activities={guideActivity} />
-                        </CardContent>
-                    </Card>
-                </div>
-             </div>
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Guide Dashboard</h1>
+          <p className="text-muted-foreground">Overview of your scholars and their thesis progress.</p>
         </div>
-    )
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Scholars</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{guideTheses.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Under Review</CardTitle>
+              <BookOpen className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{thesesUnderReview}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Approved Theses</CardTitle>
+              <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{approvedCount}</div>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="grid gap-8 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <RecentSubmissions theses={guideTheses} />
+          </div>
+          <div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Activity</CardTitle>
+                <CardDescription>Recent activities from your scholars.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ActivityFeed activities={guideActivity} />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (currentUser.role === 'Registrar') {
@@ -224,46 +218,44 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold tracking-tight">{currentUser.role} Dashboard</h1>
           <p className="text-muted-foreground">University-wide thesis submission overview.</p>
         </div>
-        {universityStats && (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Theses</CardTitle>
-                        <BookOpen className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{universityStats.totalTheses}</div>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Scholars</CardTitle>
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{universityStats.totalScholars}</div>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Guides</CardTitle>
-                        <GraduationCap className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{universityStats.totalGuides}</div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Pending Assignments</CardTitle>
-                        <Hourglass className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{universityStats.pendingAssignments}</div>
-                    </CardContent>
-                </Card>
-            </div>
-        )}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Theses</CardTitle>
+              <BookOpen className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{universityStats.totalTheses}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Scholars</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{universityStats.totalScholars}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Active Guides</CardTitle>
+              <GraduationCap className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{universityStats.totalGuides}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Assignments</CardTitle>
+              <Hourglass className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{universityStats.pendingAssignments}</div>
+            </CardContent>
+          </Card>
+        </div>
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <OverviewChart />
@@ -281,14 +273,6 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
       <p className="text-muted-foreground">Welcome to the Thesis Tracking System.</p>
-       <div className="grid gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <OverviewChart />
-        </div>
-        <div>
-          <RecentSubmissions />
-        </div>
-      </div>
     </div>
   );
 }

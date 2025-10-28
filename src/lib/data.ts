@@ -1,12 +1,16 @@
 
-
 import type { Thesis, User, Activity, Examiner, Notification, Evaluation } from '@/lib/types';
 
 export const users: User[] = [
-  { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40', department: 'Computer Science', prn: 'PRN2021001', joinedYear: 2021, status: 'Under Review', isVerified: true, thesisId: 'thesis-001' },
+  { id: 'user-1', name: 'Aarav Sharma', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/user1/40/40', department: 'Computer Science', prn: 'PRN2021001', joinedYear: 2021, status: 'Active', isVerified: true, thesisId: 'thesis-001', guideId: 'user-2' },
   { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: 'https://picsum.photos/seed/user2/40/40' },
   { id: 'user-3', name: 'Mr. Rajesh Kumar', role: 'Registrar', avatarUrl: 'https://picsum.photos/seed/user3/40/40', email: 'registrar@davangere.edu' },
   { id: 'user-4', name: 'Prof. Anjali Verma', role: 'VC', avatarUrl: 'https://picsum.photos/seed/user4/40/40', email: 'vc@davangere.edu' },
+  { id: 'user-7', name: 'Divya Patel', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar4/40/40', department: 'Physics', prn: 'PRN2020014', joinedYear: 2020, status: 'Awarded', isVerified: true, thesisId: 'thesis-002', guideId: 'user-2' },
+  { id: 'user-8', name: 'Ravi Mehta', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar7/40/40', department: 'Commerce', prn: 'PRN2019032', joinedYear: 2019, status: 'Dropped', isVerified: true, thesisId: 'thesis-003', guideId: 'user-2' },
+  { id: 'user-9', name: 'Chetan Reddy', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar3/40/40', department: 'English', prn: 'PRN2021008', joinedYear: 2021, status: 'Awarded', isVerified: true, thesisId: 'thesis-004', guideId: 'user-2' },
+  { id: 'user-10', name: 'Eshan Jain', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar5/40/40', department: 'Management Studies', prn: 'PRN2022011', joinedYear: 2022, status: 'Active', isVerified: true, thesisId: 'thesis-005', guideId: 'user-2' },
+  { id: 'user-11', name: 'Bhavna Gupta', role: 'Scholar', avatarUrl: 'https://picsum.photos/seed/scholar2/40/40', department: 'Biotechnology', prn: 'PRN2021015', joinedYear: 2021, status: 'Active', isVerified: true, thesisId: 'thesis-006', guideId: 'user-2' },
 ];
 
 export const examiners: Examiner[] = [
@@ -32,7 +36,7 @@ export const theses: Thesis[] = [
     submissionDate: '2023-10-26',
     submissionMonth: 'Oct',
     plagiarismScore: 12,
-    guide: users.find(u => u.role === 'Guide')!,
+    guide: users.find(u => u.id === 'user-2')!,
     abstract: 'This thesis explores the application of advanced artificial intelligence algorithms to enhance the efficiency and precision of agricultural drones for crop monitoring and management.',
     milestone: 'Synopsis',
     thesisURL: '/mock-thesis-1.pdf',
@@ -47,7 +51,7 @@ export const theses: Thesis[] = [
     submissionDate: '2023-09-10',
     submissionMonth: 'Sep',
     plagiarismScore: 9,
-    guide: users.find(u => u.role === 'Guide')!,
+    guide: { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: ''},
     abstract: 'A study on novel quantum algorithms designed to improve the resolution and efficiency of medical and astronomical imaging techniques.',
     milestone: 'Viva',
     internalExaminer: examiners[6],
@@ -65,7 +69,7 @@ export const theses: Thesis[] = [
     submissionDate: '2023-08-15',
     submissionMonth: 'Aug',
     plagiarismScore: 18,
-    guide: users.find(u => u.role === 'Guide')!,
+    guide: { id: 'user-2', name: 'Dr. Priya Singh', role: 'Guide', avatarUrl: ''},
     abstract: 'An analysis of emerging sustainable finance models and their impact on corporate governance and long-term value creation in developing economies.',
     milestone: 'Proposal',
     thesisURL: '/mock-thesis-3.pdf',
@@ -122,11 +126,11 @@ export const theses: Thesis[] = [
 ];
 
 export const activityLog: Activity[] = [
-    { id: 'act-1', user: users[0], action: 'Submitted Thesis', timestamp: '2023-10-26T10:00:00Z' },
-    { id: 'act-2', user: users[1], action: 'Reviewed Synopsis', timestamp: '2023-10-27T14:30:00Z', details: 'Minor revisions suggested for methodology section.' },
-    { id: 'act-3', user: users[0], action: 'Uploaded Revised Document', timestamp: '2023-10-28T09:00:00Z' },
-    { id: 'act-4', user: users[1], action: 'Approved and Forwarded to Registrar', timestamp: '2023-10-28T11:00:00Z' },
-    { id: 'act-5', user: users[2], action: 'Assigned Examiners', timestamp: '2023-10-29T16:00:00Z', details: 'Dr. Mehta (Internal), Dr. Rao (External)' },
+    { id: 'act-1', user: users.find(u => u.id === 'user-1')!, action: 'Submitted Thesis', timestamp: '2023-10-26T10:00:00Z' },
+    { id: 'act-2', user: users.find(u => u.id === 'user-2')!, action: 'Reviewed Synopsis', timestamp: '2023-10-27T14:30:00Z', details: 'Minor revisions suggested for methodology section.' },
+    { id: 'act-3', user: users.find(u => u.id === 'user-1')!, action: 'Uploaded Revised Document', timestamp: '2023-10-28T09:00:00Z' },
+    { id: 'act-4', user: users.find(u => u.id === 'user-2')!, action: 'Approved and Forwarded to Registrar', timestamp: '2023-10-28T11:00:00Z' },
+    { id: 'act-5', user: users.find(u => u.id === 'user-3')!, action: 'Assigned Examiners', timestamp: '2023-10-29T16:00:00Z', details: 'Dr. Mehta (Internal), Dr. Rao (External)' },
 ];
 
 export const departmentData = [
