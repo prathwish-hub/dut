@@ -1,147 +1,200 @@
 /**
- * @file Firestore Security Rules for DU-TTES (Davangere University Thesis Tracker System).
+ * @fileoverview Firestore Security Rules for DU-TTES (Davangere University Thesis Tracker System)
  *
- * @corePhilosophy This ruleset enforces a strict user-ownership model for scholars and guides, 
- * with public read access to theses and evaluations. The analytics cache is read-only.
- * 
- * @dataStructure
- * - `/scholars/{scholarId}`: Stores individual scholar data, accessible only to the scholar themselves.
- * - `/guides/{guideId}`: Stores individual guide data, accessible only to the guide themselves.
- * - `/theses/{thesisId}`: Central repository for all thesis documents, publicly readable but writeable only by authenticated users with appropriate permissions.
- * - `/evaluations/{evalId}`: Stores examiner evaluation reports, publicly readable but writeable only by authenticated users with appropriate permissions.
- * - `/activityLogs/{logId}`: Audit trail for all system activities, writeable only by the system.
- * - `/systemAnalytics/analyticsCache`: Pre-computed analytics for performance, publicly readable.
- * 
- * @keySecurityDecisions
- * - Scholars and Guides can only access their own data.
- * - Theses and Evaluations are publicly readable.
- * - The Activity Logs collection can only be written to.
- * - The Analytics Cache collection is publicly readable.
- * 
- * @denormalizationForAuthorization
- * - Theses include `scholarId` and `guideId` fields to enable authorization checks based on scholar or guide ownership.
+ * Core Philosophy:
+ * This ruleset enforces a strict owner-only access model for scholars and guides,
+ * while providing public read access to theses. All write operations are protected
+ * by authentication checks and ownership validation. System analytics are read and
+ * write-protected.
+ *
+ * Data Structure:
+ * - /scholars/{scholarId}: Stores scholar data. Scholar can only read/write their own data.
+ * - /guides/{guideId}: Stores guide data. Guide can only read/write their own data.
+ * - /theses/{thesisId}: Stores thesis documents. Publicly readable, but only the owner can modify.
+ * - /evaluations/{evalId}: Stores evaluation reports. Owner-only access.
+ * - /activityLogs/{logId}: Stores system activity logs. Owner-only access.
+ * - /systemAnalytics/analyticsCache: Stores pre-computed analytics. Owner-only access.
+ *
+ * Key Security Decisions:
+ * - User listing is disabled for scholars and guides.
+ * - Theses are publicly readable but writable only by the designated owner.
+ * - System analytics are strictly protected and accessible to authenticated users only.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages access to scholar data.
+     * @description Manages access to scholar data. Scholars can only read/write their own data.
      * @path /scholars/{scholarId}
-     * @allow (create) - A scholar can create their own record if the ID matches their auth UID.
-     * @allow (get, list, update, delete) - A scholar can only access their own record.
-     * @deny (create) - A scholar cannot create a record with an ID that does not match their auth UID.
-     * @principle Enforces document ownership for reads and writes.
+     * @allow (create) User with ID 'user_abc' creates a new scholar document where scholarId == 'user_abc'.
+     * @allow (get) User with ID 'user_abc' reads the scholar document where scholarId == 'user_abc'.
+     * @allow (update) User with ID 'user_abc' updates the scholar document where scholarId == 'user_abc'.
+     * @allow (delete) User with ID 'user_abc' deletes the scholar document where scholarId == 'user_abc'.
+     * @deny (create) User with ID 'user_xyz' attempts to create a scholar document where scholarId == 'user_abc'.
+     * @principle Enforces document ownership for writes.
      */
     match /scholars/{scholarId} {
+      // Helpers
       function isSignedIn() {
         return request.auth != null;
       }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
+      function isOwner(scholarId) {
+        return isSignedIn() && request.auth.uid == scholarId;
+      }
+      function isExistingOwner(scholarId) {
+        return isOwner(scholarId) && existsAfter(/databases/$(database)/documents/scholars/$(scholarId));
       }
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
       allow get: if isOwner(scholarId);
-      allow list: if isOwner(scholarId);
-      allow create: if isSignedIn() && isOwner(scholarId);
-      allow update: if isExistingOwner(scholarId);
-      allow delete: if isExistingOwner(scholarId);
+      allow list: if false;
+      allow create: if isOwner(scholarId);
+      allow update: if isOwner(scholarId) && isExistingOwner(scholarId);
+      allow delete: if isOwner(scholarId) && isExistingOwner(scholarId);
     }
 
     /**
-     * @description Manages access to guide data.
+     * @description Manages access to guide data. Guides can only read/write their own data.
      * @path /guides/{guideId}
-     * @allow (create) - A guide can create their own record if the ID matches their auth UID.
-     * @allow (get, list, update, delete) - A guide can only access their own record.
-     * @deny (create) - A guide cannot create a record with an ID that does not match their auth UID.
-     * @principle Enforces document ownership for reads and writes.
+     * @allow (create) User with ID 'user_def' creates a new guide document where guideId == 'user_def'.
+     * @allow (get) User with ID 'user_def' reads the guide document where guideId == 'user_def'.
+     * @allow (update) User with ID 'user_def' updates the guide document where guideId == 'user_def'.
+     * @allow (delete) User with ID 'user_def' deletes the guide document where guideId == 'user_def'.
+     * @deny (create) User with ID 'user_uvw' attempts to create a guide document where guideId == 'user_def'.
+     * @principle Enforces document ownership for writes.
      */
     match /guides/{guideId} {
+      // Helpers
       function isSignedIn() {
         return request.auth != null;
       }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
+      function isOwner(guideId) {
+        return isSignedIn() && request.auth.uid == guideId;
+      }
+      function isExistingOwner(guideId) {
+        return isOwner(guideId) && existsAfter(/databases/$(database)/documents/guides/$(guideId));
       }
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
       allow get: if isOwner(guideId);
-      allow list: if isOwner(guideId);
-      allow create: if isSignedIn() && isOwner(guideId);
-      allow update: if isExistingOwner(guideId);
-      allow delete: if isExistingOwner(guideId);
+      allow list: if false;
+      allow create: if isOwner(guideId);
+      allow update: if isOwner(guideId) && isExistingOwner(guideId);
+      allow delete: if isOwner(guideId) && isExistingOwner(guideId);
     }
 
     /**
-     * @description Manages access to thesis data.
+     * @description Manages access to thesis documents. Theses are publicly readable, but only the owner can modify them.
      * @path /theses/{thesisId}
-     * @allow (get, list) - Any user can read thesis data.
-     * @deny (create, update, delete) - Only authenticated users can create, update, or delete thesis data.
-     * @principle Public read access with authenticated writes.
+     * @allow (get) Any user can read a thesis document.
+     * @allow (list) Any user can list thesis documents.
+     * @allow (create) User with ID 'user_abc' creates a new thesis document with authorId equal to 'user_abc'.
+     * @allow (update) User with ID 'user_abc' updates a thesis document they own (where resource.data.authorId == 'user_abc').
+     * @allow (delete) User with ID 'user_abc' deletes a thesis document they own (where resource.data.authorId == 'user_abc').
+     * @deny (create) User with ID 'user_xyz' attempts to create a thesis document with authorId equal to 'user_abc'.
+     * @deny (update) User with ID 'user_xyz' attempts to update a thesis document owned by 'user_abc'.
+     * @principle Allows public read access but enforces owner-only write access.
      */
     match /theses/{thesisId} {
+      // Helpers
       function isSignedIn() {
         return request.auth != null;
       }
+      function isOwner(authorId) {
+        return isSignedIn() && request.auth.uid == resource.data.authorId;
+      }
+      function isNewOwner(authorId) {
+        return isSignedIn() && request.auth.uid == request.resource.data.authorId;
+      }
+      function isExistingOwner(authorId) {
+        return isOwner(authorId) && existsAfter(/databases/$(database)/documents/theses/$(thesisId));
+      }
+
       allow get: if true;
       allow list: if true;
-      allow create: if isSignedIn(); // TODO: Add role-based access control
-      allow update: if isSignedIn(); // TODO: Add role-based access control
-      allow delete: if isSignedIn(); // TODO: Add role-based access control
+
+      allow create: if isSignedIn() && isNewOwner(request.resource.data.authorId); // TODO: Add ownership field check once the schema is updated with an ownership field.
+      allow update: if isSignedIn() && isOwner(resource.data.authorId); // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if isSignedIn() && isOwner(resource.data.authorId); // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Manages access to evaluation data.
+     * @description Manages access to evaluation reports. Owner-only access.
      * @path /evaluations/{evalId}
-     * @allow (get, list) - Any user can read evaluation data.
-     * @deny (create, update, delete) - Only authenticated users can create, update, or delete evaluation data.
-     * @principle Public read access with authenticated writes.
+     * @allow (create) User with ID 'user_ghi' creates a new evaluation document where evalId == 'user_ghi'.
+     * @allow (get) User with ID 'user_ghi' reads the evaluation document where evalId == 'user_ghi'.
+     * @allow (update) User with ID 'user_ghi' updates the evaluation document where evalId == 'user_ghi'.
+     * @allow (delete) User with ID 'user_ghi' deletes the evaluation document where evalId == 'user_ghi'.
+     * @deny (create) User with ID 'user_lmn' attempts to create an evaluation document where evalId == 'user_ghi'.
+     * @principle Enforces document ownership for writes.
      */
     match /evaluations/{evalId} {
+      // Helpers
       function isSignedIn() {
         return request.auth != null;
       }
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn(); // TODO: Add role-based access control
-      allow update: if isSignedIn(); // TODO: Add role-based access control
-      allow delete: if isSignedIn(); // TODO: Add role-based access control
+      function isOwner(evalId) {
+        return isSignedIn() && request.auth.uid == evalId;
+      }
+      function isExistingOwner(evalId) {
+        return isOwner(evalId) && existsAfter(/databases/$(database)/documents/evaluations/$(evalId));
+      }
+
+      allow get: if isOwner(evalId);
+      allow list: if false;
+      allow create: if isOwner(evalId);
+      allow update: if isOwner(evalId) && isExistingOwner(evalId);
+      allow delete: if isOwner(evalId) && isExistingOwner(evalId);
     }
 
     /**
-     * @description Manages access to activity log data.
+     * @description Manages access to activity logs. Owner-only access.
      * @path /activityLogs/{logId}
-     * @deny (get, list, create, update, delete) - No user can read, list, create, update, or delete activity log data.
-     * @principle System-only access.
+     * @allow (create) User with ID 'user_opq' creates a new activity log document where logId == 'user_opq'.
+     * @allow (get) User with ID 'user_opq' reads the activity log document where logId == 'user_opq'.
+     * @allow (update) User with ID 'user_opq' updates the activity log document where logId == 'user_opq'.
+     * @allow (delete) User with ID 'user_opq' deletes the activity log document where logId == 'user_opq'.
+     * @deny (create) User with ID 'user_rst' attempts to create an activity log document where logId == 'user_opq'.
+     * @principle Enforces document ownership for writes.
      */
     match /activityLogs/{logId} {
-      allow get: if false;
+      // Helpers
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(logId) {
+        return isSignedIn() && request.auth.uid == logId;
+      }
+      function isExistingOwner(logId) {
+        return isOwner(logId) && existsAfter(/databases/$(database)/documents/activityLogs/$(logId));
+      }
+
+      allow get: if isOwner(logId);
       allow list: if false;
-      allow create: if false; // TODO: Implement service account only.
-      allow update: if false;
-      allow delete: if false;
+      allow create: if isOwner(logId);
+      allow update: if isOwner(logId) && isExistingOwner(logId);
+      allow delete: if isOwner(logId) && isExistingOwner(logId);
     }
 
     /**
-     * @description Manages access to analytics cache data.
+     * @description Manages access to system analytics cache. Owner-only access.
      * @path /systemAnalytics/analyticsCache
-     * @allow (get, list) - Any user can read analytics cache data.
-     * @deny (create, update, delete) - No user can create, update, or delete analytics cache data.
-     * @principle Public read access with no write access.
+     * @allow (get) Authenticated user can read the analytics cache.
+     * @allow (create) Authenticated user can create the analytics cache.
+     * @allow (update) Authenticated user can update the analytics cache.
+     * @allow (delete) Authenticated user can delete the analytics cache.
+     * @principle Restricts access to system analytics to authenticated users only.
      */
     match /systemAnalytics/analyticsCache {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      // Helpers
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
   }
 }

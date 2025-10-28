@@ -6,7 +6,7 @@ const fft = test();
 
 describe("onThesisChange", () => {
   it("should log and update analytics", async () => {
-    const wrapped = fft.wrap(myFunctions.onThesisChange);
+    const wrapped = fft.wrap(myFunctions.updateAnalyticsCache);
 
     const beforeSnap = fft.firestore.makeDocumentSnapshot(
       { status: "Draft" },
