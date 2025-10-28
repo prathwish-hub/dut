@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -54,7 +53,8 @@ import {
   Building,
   ClipboardList,
   Search,
-  ArrowUpDown
+  ArrowUpDown,
+  Shield,
 } from 'lucide-react';
 import Link from 'next/link';
 import { examiners as allExaminers, departmentOptions } from '@/lib/data';

@@ -1,4 +1,3 @@
-
 import type { Thesis, User, Activity, Examiner, Notification, Evaluation } from '@/lib/types';
 
 export const users: User[] = [
