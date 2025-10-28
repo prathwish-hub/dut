@@ -38,6 +38,7 @@ export type Thesis = {
   scholar: {
     name: string;
     avatarUrl: string;
+    id: string;
   };
   department: string;
   status: ThesisStatus;
@@ -51,12 +52,13 @@ export type Thesis = {
   externalExaminer?: Examiner;
   thesisURL?: string;
   plagiarismReportURL?: string;
+  yearOfAward?: number;
 };
 
 export type User = {
   id: string;
   name: string;
-  role: 'Scholar' | 'Guide' | 'Registrar' | 'VC';
+  role: 'Scholar' | 'Guide' | 'Registrar' | 'VC' | 'Examiner';
   avatarUrl: string;
   email?: string;
   department?: string;

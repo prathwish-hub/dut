@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -33,7 +34,7 @@ import { Award, Building, Calendar, GraduationCap } from 'lucide-react';
 import { useMemo } from 'react';
 
 const awardedScholars = theses
-  .filter(thesis => thesis.status === 'Approved' || thesis.status === 'Awarded')
+  .filter(thesis => thesis.status === 'Awarded')
   .map((thesis, i) => ({
     ...thesis,
     prn: `PRN2023${i.toString().padStart(3, '0')}`,
@@ -47,7 +48,7 @@ export const columns: ColumnDef<AwardedScholarData>[] = [
     accessorKey: 'scholar.name',
     header: 'Scholar Name',
     cell: ({ row }) => (
-       <Link href={`/dashboard/registrar/scholars/${row.original.scholar.name.toLowerCase().replace(' ', '-')}`} className="font-medium text-primary hover:underline">
+       <Link href={`/dashboard/registrar/scholars/${row.original.scholar.id}`} className="font-medium text-primary hover:underline">
         {row.original.scholar.name}
       </Link>
     ),

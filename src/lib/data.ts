@@ -1,4 +1,5 @@
 
+
 import type { Thesis, User, Activity, Examiner, Notification, Evaluation } from '@/lib/types';
 
 export const users: User[] = [
@@ -32,7 +33,7 @@ export const theses: Thesis[] = [
   {
     id: 'thesis-001',
     title: 'Advanced AI in Agriculture',
-    scholar: { name: 'Aarav Sharma', avatarUrl: 'https://picsum.photos/seed/scholar1/40/40' },
+    scholar: { name: 'Aarav Sharma', avatarUrl: 'https://picsum.photos/seed/scholar1/40/40', id: 'user-1' },
     department: 'Computer Science',
     status: 'With VC',
     submissionDate: '2023-10-26',
@@ -47,9 +48,9 @@ export const theses: Thesis[] = [
   {
     id: 'thesis-002',
     title: 'Quantum Algorithms for Imaging',
-    scholar: { name: 'Divya Patel', avatarUrl: 'https://picsum.photos/seed/scholar4/40/40' },
+    scholar: { name: 'Divya Patel', avatarUrl: 'https://picsum.photos/seed/scholar4/40/40', id: 'user-7' },
     department: 'Physics',
-    status: 'Approved',
+    status: 'Awarded',
     submissionDate: '2023-09-10',
     submissionMonth: 'Sep',
     plagiarismScore: 9,
@@ -59,12 +60,13 @@ export const theses: Thesis[] = [
     internalExaminer: examiners[6],
     externalExaminer: examiners[7],
     thesisURL: '/mock-thesis-2.pdf',
-    plagiarismReportURL: '/mock-plagiarism-2.pdf'
+    plagiarismReportURL: '/mock-plagiarism-2.pdf',
+    yearOfAward: 2023
   },
   {
     id: 'thesis-003',
     title: 'Sustainable Finance Models',
-    scholar: { name: 'Ravi Mehta', avatarUrl: 'https://picsum.photos/seed/scholar7/40/40' },
+    scholar: { name: 'Ravi Mehta', avatarUrl: 'https://picsum.photos/seed/scholar7/40/40', id: 'user-8' },
     department: 'Commerce',
     status: 'Rejected',
     submissionDate: '2023-08-15',
@@ -79,9 +81,9 @@ export const theses: Thesis[] = [
   {
     id: 'thesis-004',
     title: 'Post-Colonial Narratives in Modern Indian Literature',
-    scholar: { name: 'Chetan Reddy', avatarUrl: 'https://picsum.photos/seed/scholar3/40/40' },
+    scholar: { name: 'Chetan Reddy', avatarUrl: 'https://picsum.photos/seed/scholar3/40/40', id: 'user-9' },
     department: 'English',
-    status: 'Evaluation Completed',
+    status: 'Awarded',
     submissionDate: '2023-09-15',
     submissionMonth: 'Sep',
     plagiarismScore: 5,
@@ -91,12 +93,13 @@ export const theses: Thesis[] = [
     internalExaminer: examiners[4],
     externalExaminer: examiners[5],
     thesisURL: '/mock-thesis-4.pdf',
-    plagiarismReportURL: '/mock-plagiarism-4.pdf'
+    plagiarismReportURL: '/mock-plagiarism-4.pdf',
+    yearOfAward: 2024
   },
   {
     id: 'thesis-005',
     title: 'Renewable Energy Integration in Smart Grids',
-    scholar: { name: 'Eshan Jain', avatarUrl: 'https://picsum.photos/seed/scholar5/40/40' },
+    scholar: { name: 'Eshan Jain', avatarUrl: 'https://picsum.photos/seed/scholar5/40/40', id: 'user-10' },
     department: 'Management Studies',
     status: 'With Registrar',
     submissionDate: '2023-10-20',
@@ -111,7 +114,7 @@ export const theses: Thesis[] = [
   {
     id: 'thesis-006',
     title: 'The Genetic Basis of Drought Resistance in Maize',
-    scholar: { name: 'Bhavna Gupta', avatarUrl: 'https://picsum.photos/seed/scholar2/40/40' },
+    scholar: { name: 'Bhavna Gupta', avatarUrl: 'https://picsum.photos/seed/scholar2/40/40', id: 'user-11' },
     department: 'Biotechnology',
     status: 'With VC',
     submissionDate: '2023-10-22',
