@@ -227,6 +227,29 @@
         }
       },
       "required": ["id", "name", "email"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "type": "object",
+      "description": "Represents an assignment given by a guide to a scholar.",
+      "properties": {
+        "id": { "type": "string" },
+        "guideId": { "type": "string" },
+        "scholarId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string" },
+        "assignedDate": { "type": "string", "format": "date-time" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "fileURL": { "type": "string" },
+        "scholarFileURL": { "type": "string" },
+        "scholarRemarks": { "type": "string" },
+        "guideFeedback": { "type": "string" },
+        "guideAttachment": { "type": "string" },
+        "status": { "type": "string" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "guideId", "scholarId", "title", "assignedDate", "status"]
     }
   },
   "auth": {
@@ -247,6 +270,12 @@
         "$ref": "#/entities/Guide"
       },
       "description": "Stores individual guide data."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": {
+        "$ref": "#/entities/Assignment"
+      },
+      "description": "Stores assignments from guides to scholars."
     }
   }
 }
