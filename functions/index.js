@@ -1,6 +1,3 @@
-/**
- * DU-TTES Cloud Functions (Node 20)
- */
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 
@@ -8,9 +5,8 @@ admin.initializeApp();
 const db = admin.firestore();
 
 /**
- * ✅ onThesisChange
- * Triggers whenever a thesis document is created or updated.
- * Updates analyticsCache and creates activityLogs securely.
+ * 🔁 Firestore Trigger:
+ * Updates analytics + logs changes automatically
  */
 export const onThesisChange = functions.firestore
   .document("theses/{thesisId}")
@@ -21,44 +17,33 @@ export const onThesisChange = functions.firestore
 
     const now = admin.firestore.Timestamp.now();
 
-    // --- Activity Log ---
-    const action =
-      !before && after
-        ? "Thesis Created"
-        : before && after
-        ? "Thesis Updated"
-        : "Thesis Deleted";
-
+    // 🧾 Activity log entry
     await db.collection("activityLogs").add({
       thesisId,
-      action,
       actor: after?.updatedBy || "system",
       timestamp: now,
+      action: !before && after
+        ? "created"
+        : before && after
+        ? "updated"
+        : "deleted",
       before,
       after,
     });
 
-    // --- Analytics Cache Update ---
-    const statusCounts = await getThesisStatusCounts();
-    await db.collection("systemAnalytics").doc("global").set(
-      {
-        lastUpdated: now,
-        thesisCount: statusCounts.total,
-        statusDistribution: statusCounts.map,
-      },
-      { merge: true }
-    );
+    // 📊 Analytics cache
+    const snapshot = await db.collection("theses").get();
+    const stats = {};
+    snapshot.forEach((doc) => {
+      const s = doc.data().status || "Unknown";
+      stats[s] = (stats[s] || 0) + 1;
+    });
 
-    console.log(`[DU-TTES] Analytics + Activity log updated for ${thesisId}`);
-    return true;
-  });
+    await db.collection("systemAnalytics").doc("global").set({
+      lastUpdated: now,
+      totalTheses: snapshot.size,
+      statusBreakdown: stats,
+    });
 
-async function getThesisStatusCounts() {
-  const snap = await db.collection("theses").get();
-  const map = {};
-  snap.forEach((doc) => {
-    const s = doc.data().status || "Unknown";
-    map[s] = (map[s] || 0) + 1;
+    console.log(`[DU-TTES] Analytics + Logs updated for ${thesisId}`);
   });
-  return { total: snap.size, map };
-}

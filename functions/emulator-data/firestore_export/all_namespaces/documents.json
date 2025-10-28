@@ -1,0 +1,52 @@
+{
+  "documents": [
+    {
+      "name": "projects/du-ttes-test/databases/(default)/documents/scholars/sch001",
+      "fields": {
+        "name": {"stringValue": "Aarav Sharma"},
+        "guideId": {"stringValue": "g001"},
+        "status": {"stringValue": "Active"},
+        "thesisId": {"stringValue": "t001"}
+      }
+    },
+    {
+      "name": "projects/du-ttes-test/databases/(default)/documents/guides/g001",
+      "fields": {
+        "name": {"stringValue": "Dr. Priya Singh"},
+        "department": {"stringValue": "Physics"},
+        "scholars": {"arrayValue": {"values": [{"stringValue": "sch001"}]}}
+      }
+    },
+    {
+      "name": "projects/du-ttes-test/databases/(default)/documents/theses/t001",
+      "fields": {
+        "title": {"stringValue": "Quantum Spin Research"},
+        "scholarId": {"stringValue": "sch001"},
+        "guideId": {"stringValue": "g001"},
+        "status": {"stringValue": "Submitted"},
+        "updatedBy": {"stringValue": "sch001"}
+      }
+    },
+    {
+      "name": "projects/du-ttes-test/databases/(default)/documents/examiners/e001",
+      "fields": {
+        "name": {"stringValue": "Dr. Ramesh Patil"},
+        "specialization": {"stringValue": "Nanoscience"}
+      }
+    },
+    {
+      "name": "projects/du-ttes-test/databases/(default)/documents/registrar/r001",
+      "fields": {
+        "name": {"stringValue": "Mr. Rajesh Kumar"},
+        "designation": {"stringValue": "Registrar"}
+      }
+    },
+    {
+      "name": "projects/du-ttes-test/databases/(default)/documents/vc/v001",
+      "fields": {
+        "name": {"stringValue": "Prof. Anjali Verma"},
+        "designation": {"stringValue": "Vice Chancellor"}
+      }
+    }
+  ]
+}

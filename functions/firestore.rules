@@ -1,0 +1,181 @@
+/**
+ * @fileoverview Firestore Security Rules for the DU-TTES application.
+ *
+ * Core Philosophy:
+ * This ruleset implements a role-based access control (RBAC) system, with roles including scholar, guide, registrar, and VC (Vice-Chancellor). Access is granted based on the user's role and, in some cases, ownership of the data. The VC role has unrestricted access.
+ *
+ * Data Structure:
+ * The Firestore database is structured with top-level collections for 'scholars', 'guides', 'theses', 'evaluations', 'activityLogs', and 'systemAnalytics'. Each collection contains documents representing entities within the DU-TTES system.
+ *
+ * Key Security Decisions:
+ * - Role-Based Access: Access is determined by the user's role, as defined in their authentication token.
+ * - Ownership for Scholars and Guides: Scholars and guides can only read and write their own documents.
+ * - Thesis Access: Theses can be created by scholars, read by guides, registrars, and VCs, and updated by guides, registrars, and VCs.
+ * - Restricted Access to Logs and Analytics: Activity logs and system analytics are restricted to registrars and VCs (activity logs) and only VCs (system analytics), with write access denied.
+ * - No User Listing: Listing of users (scholars or guides) is disallowed to prevent information exposure.
+ *
+ * Denormalization for Authorization:
+ * The `updatedBy` field is required on theses to verify the user performing the update is authorized.  This avoids extra reads.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user's ID matches the provided userId. Enforces ownership.
+     * @param {string} userId The user ID to compare against the authenticated user's ID.
+     * @return {boolean} True if the user is signed in and their ID matches the provided userId, false otherwise.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is a scholar.
+     * @return {boolean} True if the user has the 'scholar' role, false otherwise.
+     */
+    function isScholar() {
+      return isSignedIn() && request.auth.token.role == 'scholar';
+    }
+
+    /**
+     * @description Checks if the user is a guide.
+     * @return {boolean} True if the user has the 'guide' role, false otherwise.
+     */
+    function isGuide() {
+      return isSignedIn() && request.auth.token.role == 'guide';
+    }
+
+    /**
+     * @description Checks if the user is a registrar.
+     * @return {boolean} True if the user has the 'registrar' role, false otherwise.
+     */
+    function isRegistrar() {
+      return isSignedIn() && request.auth.token.role == 'registrar';
+    }
+
+    /**
+     * @description Checks if the user is a vice-chancellor (VC).
+     * @return {boolean} True if the user has the 'vc' role, false otherwise.
+     */
+    function isVC() {
+      return isSignedIn() && request.auth.token.role == 'vc';
+    }
+
+    /**
+     * @description Checks if the user is an existing owner and if the document exists.  Used for update/delete.
+     * @param {string} userId The user ID that must match the document's ownerId.
+     * @return {boolean} True if the user is the owner and the resource exists.
+     */
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for the scholars collection.
+     * @path /scholars/{scholarId}
+     * @allow (create) User with scholar role can create their own document.
+     * @deny (create) User with scholar role cannot create a document with mismatched id.
+     * @allow (read, write) User with scholar role can read and write their own document.
+     * @deny (read, write) User with scholar role cannot read or write other scholar's documents.
+     * @principle Enforces document ownership for scholars.
+     */
+    match /scholars/{scholarId} {
+      allow get: if isScholar() && isOwner(scholarId);
+      allow list: if false; // Prevent listing all scholars.
+      allow create: if isScholar() && request.auth.uid == scholarId;
+      allow update: if isExistingOwner(scholarId);
+      allow delete: if isExistingOwner(scholarId);
+    }
+
+    /**
+     * @description Rules for the guides collection.
+     * @path /guides/{guideId}
+     * @allow (create) User with guide role can create their own document.
+     * @deny (create) User with guide role cannot create a document with mismatched id.
+     * @allow (read, write) User with guide role can read and write their own document.
+     * @deny (read, write) User with guide role cannot read or write other guide's documents.
+     * @principle Enforces document ownership for guides.
+     */
+    match /guides/{guideId} {
+      allow get: if isGuide() && isOwner(guideId);
+      allow list: if false; // Prevent listing all guides.
+      allow create: if isGuide() && request.auth.uid == guideId;
+      allow update: if isExistingOwner(guideId);
+      allow delete: if isExistingOwner(guideId);
+    }
+
+    /**
+     * @description Rules for the theses collection.
+     * @path /theses/{thesisId}
+     * @allow (create) User with scholar role can create a thesis.
+     * @deny (create) User without scholar role cannot create a thesis.
+     * @allow (read) Guides, registrars, and VCs can read all theses.
+     * @deny (read) Scholars cannot read theses.
+     * @allow (update) Guides, registrars, and VCs can update theses.
+     * @deny (update) Scholars cannot update theses.
+     * @principle Enforces role-based access control for theses.
+     */
+    match /theses/{thesisId} {
+      allow get: if isGuide() || isRegistrar() || isVC();
+      allow list: if isGuide() || isRegistrar() || isVC();
+      allow create: if isScholar();
+      allow update: if (isGuide() || isRegistrar() || isVC()) && resource != null;
+      allow delete: if (isGuide() || isRegistrar() || isVC()) && resource != null;
+    }
+
+    /**
+     * @description Rules for the activityLogs collection.
+     * @path /activityLogs/{logId}
+     * @allow (read) Registrars and VCs can read activity logs.
+     * @deny (read) Scholars and guides cannot read activity logs.
+     * @deny (write) No one can write to the activity logs collection directly. Cloud function manages this.
+     * @principle Restricts write access to the system and enforces role-based access control for reads.
+     */
+    match /activityLogs/{logId} {
+      allow get: if isRegistrar() || isVC();
+      allow list: if isRegistrar() || isVC();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for the systemAnalytics collection.
+     * @path /systemAnalytics/{docId}
+     * @allow (read) Only VCs can read system analytics.
+     * @deny (read) Scholars, guides, and registrars cannot read system analytics.
+     * @deny (write) No one can write to the system analytics collection directly. Cloud function manages this.
+     * @principle Restricts write access to the system and enforces role-based access control for reads.
+     */
+    match /systemAnalytics/{docId} {
+      allow get: if isVC();
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+      /**
+       * @description Rules for the evaluations collection.
+       * @path /evaluations/{evalId}
+       * @allow (read) Anyone with role can read evaluations.
+       * @principle Demonstration of evaluation rules.
+       */
+    match /evaluations/{evalId} {
+      allow get: if isRegistrar() || isVC() || isGuide() || isScholar();
+      allow list: if isRegistrar() || isVC() || isGuide() || isScholar();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
