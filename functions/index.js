@@ -1,6 +1,5 @@
-// functions/index.js
-const functions = require('firebase-functions');
-const admin = require('firebase-admin');
+import * as admin from "firebase-admin";
+import * as functions from "firebase-functions";
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -9,7 +8,7 @@ const db = admin.firestore();
  * Trigger: When any thesis is created or updated
  * Updates analyticsCache & creates activityLogs
  */
-exports.onThesisChange = functions.firestore
+export const onThesisChange = functions.firestore
   .document("theses/{thesisId}")
   .onWrite(async (change, context) => {
     const thesisId = context.params.thesisId;
@@ -50,7 +49,7 @@ exports.onThesisChange = functions.firestore
 /**
  * Secure callable function for admin dashboards
  */
-exports.getAnalyticsCache = functions.https.onCall(async (data, context) => {
+export const getAnalyticsCache = functions.https.onCall(async (data, context) => {
   if (!context.auth || !["vc", "registrar"].includes(context.auth.token.role)) {
     throw new functions.https.HttpsError("permission-denied", "Unauthorized access");
   }

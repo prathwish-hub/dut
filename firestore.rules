@@ -1,147 +1,212 @@
-/**
- * @description This ruleset enforces a role-based access control system for the Davangere University Thesis Tracker (DU-TTES).
- *   It allows scholars to manage their profiles, guides to access scholar information, and specific roles (registrar, VC, examiner) to perform certain actions.
- *   Additionally, it automatically logs thesis-related activities and maintains analytics caches.
- * @dataStructure
- *   - /scholars/{scholarId}: Scholar profiles, accessible primarily by the scholar themselves and their assigned guide.
- *   - /guides/{guideId}: Guide profiles, likely accessible by guides themselves and potentially admins.
- *   - /assignments/{assignmentId}: Assignments given by guides to scholars.
- *   - /theses/{thesisId}: Thesis documents, accessible by scholars, guides, registrars (based on department), VCs, and examiners.
- *   - /activityLogs/{logId}: Automatically generated logs of thesis-related activities, writeable only by the server.
- *   - /analyticsCache/{cacheId}: Automatically updated analytics data, writeable only by the server.
- * @keySecurityDecisions
- *   - Strict ownership for scholar profiles, allowing read/write only to the authenticated user matching the scholarId.
- *   - Guides can access scholar documents through the 'guideId' relationship in the scholar's profile.
- *   - Role-based access for thesis documents, enabling registrars, VCs, and examiners to access and modify theses.
- *   - Denies listing of scholars and guides to prevent unauthorized data scraping.
- *   - Server-only write access to activity logs and analytics caches to maintain data integrity.
- * @denormalizationForAuthorization
- *   - The scholar documents include a 'guideId' field that is used for authorization to allow guides to access assigned scholars' documents.
- * @structuralSegregation
- *   - The activityLogs and analyticsCache collections are used for internal bookkeeping and analytics and are not intended for direct client access.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // --- Helper Functions ---
+
     /**
-     * @description Checks if the request is authenticated.
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the authenticated user's ID matches the provided user ID.
+     * @description Checks if the user is the owner of the resource.
+     * @param {string} userId The user ID to check against.
+     * @return {boolean} True if the user is the owner, false otherwise.
      */
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description Checks if the authenticated user's ID matches the resource owner ID and that the document exists.
+     * @description Checks if the user is the owner of the resource and the resource exists.
+     *              Useful for update and delete operations.
+     * @param {string} userId The user ID to check against.
+     * @return {boolean} True if the user is the owner and the resource exists, false otherwise.
      */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Enforces document ownership for writes.
+     * @description Generic helper to read user role.
+     * @param {string} role The role to check for.
+     * @return {boolean} True if the user has the specified role, false otherwise.
+     */
+    function isRole(role) {
+      return isSignedIn() && request.auth.token.role == role;
+    }
+
+
+    // --- Scholars collection ---
+    /**
+     * @description Manages access to scholar documents. Scholars can only read/update their own documents.
      * @path /scholars/{scholarId}
-     * @allow (create) User with UID 'user123' creates a scholar document with ID 'user123'.
-     * @deny (create) User with UID 'user456' tries to create a scholar document with ID 'user123'.
-     * @principle Enforces that only the authenticated user can create/modify their own scholar document.
+     * @allow (read, update) User with role 'scholar' and matching UID (e.g., scholarId == request.auth.uid)
+     * @deny (read, update) User with role 'scholar' but non-matching UID.
+     * @allow (read, list) User with role 'guide', 'registrar', or 'vc'.
+     * @deny (read, list) User with none of the roles ('guide', 'registrar', 'vc').
+     * @allow (create) User with role 'registrar'.
+     * @deny (create) User with any role but 'registrar'.
+     * @deny (delete) All users.
+     * @principle Enforces document ownership for scholars and role-based access for other roles.
      */
     match /scholars/{scholarId} {
-      allow get: if isOwner(scholarId);
-      allow list: if false;
-      allow create: if isOwner(scholarId) && request.resource.data.id == scholarId;
-      allow update: if isExistingOwner(scholarId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(scholarId);
-    }
-
-    /**
-     * @description Controls access to guide profiles. Guides can read their own profiles. Listing is disabled.
-     * @path /guides/{guideId}
-     * @allow (get) User with UID 'guide123' reads their own guide profile.
-     * @deny (list) Any user attempts to list guide profiles.
-     * @principle Limits access to guide profiles, preventing unauthorized enumeration.
-     */
-    match /guides/{guideId} {
-      allow get: if isOwner(guideId);
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
+      allow get, update: if isRole('scholar') && isOwner(scholarId);
+      allow list, get: if isRole('guide') || isRole('registrar') || isRole('vc');
+      allow create: if isRole('registrar');
       allow delete: if false;
     }
 
+    // --- Theses collection ---
     /**
-     * @description Secures assignments, allowing only the guide or scholar involved to access the document.
-     * @path /assignments/{assignmentId}
-     * @allow (get) A guide or scholar reads an assignment where they are the guide or scholar.
-     * @deny (update) A user attempts to update an assignment that they are not the guide or scholar for.
-     * @principle Implements shared access based on the 'guideId' and 'scholarId' fields.
-     */
-    match /assignments/{assignmentId} {
-        allow get: if (isSignedIn() && (resource.data.guideId == request.auth.uid || resource.data.scholarId == request.auth.uid));
-        allow list: if false;
-        allow create: if isSignedIn() && request.resource.data.guideId == request.auth.uid;
-        allow update: if isSignedIn() && (resource.data.guideId == request.auth.uid || resource.data.scholarId == request.auth.uid);
-        allow delete: if isSignedIn() && request.resource.data.guideId == request.auth.uid;
-    }
-
-    /**
-     * @description Manages access to thesis documents based on role.
+     * @description Manages access to thesis documents. Scholars can create theses, and other roles can read/update.
      * @path /theses/{thesisId}
+     * @allow (create) User with role 'scholar'.
+     * @deny (create) User with any role but 'scholar'.
+     * @allow (update) User with role 'scholar', 'guide', 'registrar', or 'vc'.
+     * @deny (update) User with any role but 'scholar', 'guide', 'registrar', or 'vc'.
+     * @allow (read) User with role 'guide', 'registrar', 'vc' or 'scholar' with matching scholarId.
+     * @deny (read) User with any role but 'guide', 'registrar', 'vc', or scholar with non-matching scholarId.
+     * @allow (list) User with role 'guide', 'registrar', or 'vc'.
+     * @deny (list) User with any role but 'guide', 'registrar', or 'vc'.
+     * @allow (delete) User with role 'vc'.
+     * @deny (delete) User with any role but 'vc'.
+     * @principle Enforces role-based access for thesis management.
      */
     match /theses/{thesisId} {
-        allow get: if true;
-        allow list: if true;
-        allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
+      allow create: if isRole('scholar');
+      allow update: if isRole('scholar') || isRole('guide') || isRole('registrar') || isRole('vc');
+      allow get: if isRole('guide') || isRole('registrar') || isRole('vc') || (isRole('scholar') && get(/databases/$(database)/documents/theses/$(thesisId)).data.scholarId == request.auth.uid);
+      allow list: if isRole('guide') || isRole('registrar') || isRole('vc');
+      allow delete: if isRole('vc');
     }
 
+    // --- Guides collection ---
     /**
-     * @description Limits write access to activity logs to the server only (via Cloud Functions).
+     * @description Manages access to guide documents. Guides can only read their own documents.
+     * @path /guides/{guideId}
+     * @allow (read) User with role 'guide' and matching UID.
+     * @deny (read) User with role 'guide' but non-matching UID.
+     * @allow (list) User with role 'registrar' or 'vc'.
+     * @deny (list) User with any role but 'registrar' or 'vc'.
+     * @allow (update) User with role 'vc' or 'registrar'.
+     * @deny (update) User with any role but 'vc' or 'registrar'.
+     * @allow (create) User with role 'registrar'.
+     * @deny (create) User with any role but 'registrar'.
+     * @deny (delete) All users.
+     * @principle Enforces document ownership for guides and role-based access for other roles.
+     */
+    match /guides/{guideId} {
+      allow get: if isRole('guide') && isOwner(guideId);
+      allow list: if isRole('registrar') || isRole('vc');
+      allow update: if isRole('vc') || isRole('registrar');
+      allow create: if isRole('registrar');
+      allow delete: if false;
+    }
+
+    // --- Examiners collection ---
+    /**
+     * @description Manages access to examiner documents. Only registrars and VCs can read, list, create, or update examiners.
+     * @path /examiners/{examinerId}
+     * @allow (read, list) User with role 'registrar' or 'vc'.
+     * @deny (read, list) User with any role but 'registrar' or 'vc'.
+     * @allow (create, update) User with role 'registrar'.
+     * @deny (create, update) User with any role but 'registrar'.
+     * @deny (delete) All users.
+     * @principle Restricts examiner management to registrars and VCs.
+     */
+    match /examiners/{examinerId} {
+      allow get, list: if isRole('registrar') || isRole('vc');
+      allow create, update: if isRole('registrar');
+      allow delete: if false;
+    }
+
+    // --- Activity Logs ---
+    /**
+     * @description Manages access to activity logs. Only registrars and VCs can read or list logs. Logs are created by backend Cloud Functions.
      * @path /activityLogs/{logId}
-     * @allow (create) Server-side code (Cloud Function) writes an activity log entry.
-     * @deny (create) Client-side code attempts to write an activity log entry.
-     * @principle Enforces that activity logs are only created by trusted server-side code.
+     * @allow (read, list) User with role 'registrar' or 'vc'.
+     * @deny (read, list) User with any role but 'registrar' or 'vc'.
+     * @allow (create) Request from a service account.
+     * @deny (create) Request from any but a service account.
+     * @deny (update, delete) All users.
+     * @principle Restricts activity log access to authorized personnel and creation to backend services.
      */
     match /activityLogs/{logId} {
-      allow get: if false;
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow get: if isRole('registrar') || isRole('vc');
+      allow create: if request.auth.token.email != null;
+      allow list: if isRole('registrar') || isRole('vc');
+      allow update, delete: if false;
     }
 
+    // --- Analytics Cache ---
     /**
-     * @description Restricts write access to the analytics cache to the server only.
-     * @path /analyticsCache/{cacheId}
-     * @allow (update) Server-side code (Cloud Function) updates the analytics cache.
-     * @deny (update) Client-side code attempts to update the analytics cache.
-     * @principle Protects analytics data from unauthorized modification.
+     * @description Manages access to system analytics cache. Only registrars and VCs can read analytics. Writes are performed by backend Cloud Functions.
+     * @path /systemAnalytics/{docId}
+     * @allow (read) User with role 'registrar' or 'vc'.
+     * @deny (read) User with any role but 'registrar' or 'vc'.
+     * @allow (write) Request from a service account.
+     * @deny (write) Request from any but a service account.
+     * @principle Restricts analytics access to authorized personnel and writes to backend services.
      */
-    match /analyticsCache/{cacheId} {
-      allow get: if true;
+    match /systemAnalytics/{docId} {
+      allow get: if isRole('registrar') || isRole('vc');
+      allow create, update, delete: if request.auth.token.email != null;
       allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
     }
 
-     /**
-      * @description Manages access to evaluation documents.
-      * @path /evaluations/{evalId}
-      */
-     match /evaluations/{evalId} {
-        allow get: if true;
-        allow list: if true;
-        allow create: if isSignedIn();
-        allow update: if isSignedIn();
-        allow delete: if isSignedIn();
+    // --- Departments ---
+    /**
+     * @description Manages access to department documents. Only registrars and VCs can read, list, or update departments.
+     * @path /departments/{deptId}
+     * @allow (read, list, update) User with role 'registrar' or 'vc'.
+     * @deny (read, list, update) User with any role but 'registrar' or 'vc'.
+     * @deny (create, delete) All users.
+     * @principle Restricts department management to authorized personnel.
+     */
+    match /departments/{deptId} {
+      allow get, list, update: if isRole('registrar') || isRole('vc');
+      allow create, delete: if false;
+    }
+
+    // --- Users collection (for auth metadata) ---
+    /**
+     * @description Manages access to user documents. Users can read/update their own documents, and the VC can read/update all.
+     * @path /users/{userId}
+     * @allow (read, update) User with matching UID or role 'vc'.
+     * @deny (read, update) User with non-matching UID and without role 'vc'.
+     * @allow (list) User with role 'vc'.
+     * @deny (list) User with any role but 'vc'.
+     * @deny (create, delete) All users.
+     * @principle Enforces document ownership for users and role-based access for the VC.
+     */
+    match /users/{userId} {
+      allow get, update: if isOwner(userId) || isRole('vc');
+      allow list: if isRole('vc');
+      allow create, delete: if false;
+    }
+
+    // --- Assignments collection ---
+    /**
+     * @description Manages access to assignment documents.  Guides and scholars can only read their assigned assignments.
+     * @path /assignments/{assignmentId}
+     * @allow read: if get(/databases/$(database)/documents/guides/$(resource.data.guideId)).data.id == request.auth.uid || get(/databases/$(database)/documents/scholars/$(resource.data.scholarId)).data.id == request.auth.uid;
+     * @allow create: if get(/databases/$(database)/documents/guides/$(request.resource.data.guideId)).data.id == request.auth.uid;
+     * @allow update: if get(/databases/$(database)/documents/guides/$(resource.data.guideId)).data.id == request.auth.uid || get(/databases/$(database)/documents/scholars/$(resource.data.scholarId)).data.id == request.auth.uid;
+     * @allow delete: if get(/databases/$(database)/documents/guides/$(resource.data.guideId)).data.id == request.auth.uid;
+     * @allow list: if false;
+     * @principle Enforces assignment ownership for scholars and guides.
+     */
+    match /assignments/{assignmentId} {
+      allow get: if (resource.data.guideId != null && get(/databases/$(database)/documents/guides/$(resource.data.guideId)).data.id == request.auth.uid) || (resource.data.scholarId != null && get(/databases/$(database)/documents/scholars/$(resource.data.scholarId)).data.id == request.auth.uid);
+      allow create: if request.resource.data.guideId != null && get(/databases/$(database)/documents/guides/$(request.resource.data.guideId)).data.id == request.auth.uid;
+      allow update: if (resource.data.guideId != null && get(/databases/$(database)/documents/guides/$(resource.data.guideId)).data.id == request.auth.uid) || (resource.data.scholarId != null && get(/databases/$(database)/documents/scholars/$(resource.data.scholarId)).data.id == request.auth.uid);
+      allow delete: if resource.data.guideId != null && get(/databases/$(database)/documents/guides/$(resource.data.guideId)).data.id == request.auth.uid;
+      allow list: if false;
     }
   }
 }

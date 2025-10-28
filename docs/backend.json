@@ -6,277 +6,94 @@
       "type": "object",
       "description": "Represents a scholar in the Davangere University Thesis Tracker (DU-TTES) system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the scholar."
-        },
-        "trn": {
-          "type": "string",
-          "description": "Temporary Registration Number of the scholar."
-        },
-        "prn": {
-          "type": "string",
-          "description": "Permanent Registration Number of the scholar."
-        },
-        "name": {
-          "type": "string",
-          "description": "Full name of the scholar."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "Email address of the scholar."
-        },
-        "phone": {
-          "type": "string",
-          "description": "Phone number of the scholar."
-        },
-        "address": {
-          "type": "string",
-          "description": "Address of the scholar."
-        },
-        "department": {
-          "type": "string",
-          "description": "Department of the scholar."
-        },
-        "degree": {
-          "type": "string",
-          "description": "Degree program of the scholar (e.g., PhD, Masters)."
-        },
-        "joinedDate": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Date when the scholar joined the program. Firestore timestamp."
-        },
-        "photoURL": {
-          "type": "string",
-          "description": "URL of the scholar's photo stored in Firebase Storage."
-        },
-        "guideId": {
-          "type": "string",
-          "description": "Reference to Guide. (Relationship: Guide 1:N Scholar)"
-        },
-        "admissionDetails": {
-          "type": "object",
-          "description": "Admission details of the scholar.",
-          "properties": {
-            "admissionYear": { "type": "number" },
-            "totalFees": { "type": "number" },
-            "feesPaid": { "type": "boolean" },
-            "receiptURL": { "type": "string" },
-            "remarks": { "type": "string" }
-          }
-        },
-        "coursework": {
-          "type": "object",
-          "description": "Coursework details of the scholar.",
-          "properties": {
-            "domainSubject": { "type": "string" },
-            "resultsFileURL": { "type": "string" },
-            "subjects": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": { "type": "string" },
-                  "marks": { "type": "number" }
-                }
-              }
-            }
-          }
-        },
-        "researchProfiles": {
-          "type": "object",
-          "description": "Research profiles (e.g., Google Scholar) of the scholar.",
-          "properties": {
-            "googleScholar": { "type": "string" },
-            "scopus": { "type": "string" },
-            "orcid": { "type": "string" },
-            "ieee": { "type": "string" },
-            "researchGate": { "type": "string" },
-            "academia": { "type": "string" },
-            "publons": { "type": "string" },
-            "linkedin": { "type": "string" },
-            "personalWebsite": { "type": "string" }
-          }
-        },
-        "documents": {
-          "type": "object",
-          "description": "Document URLs (CV, publications) of the scholar.",
-          "properties": {
-            "cv": { "type": "string" },
-            "publicationsList": { "type": "string" },
-            "citationReport": { "type": "string" }
-          }
-        },
-        "ideasNotes": {
-          "type": "array",
-          "description": "Ideas and notes of the scholar.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "title": { "type": "string" },
-              "description": { "type": "string" },
-              "createdAt": { "type": "string", "format": "date-time" }
-            }
-          }
-        },
-        "thesis": {
-          "type": "object",
-          "description": "Thesis details of the scholar.",
-          "properties": {
-            "title": { "type": "string" },
-            "abstract": { "type": "string" },
-            "submissionDate": { "type": "string", "format": "date-time" },
-            "status": { "type": "string" },
-            "plagiarismScore": { "type": "number" },
-            "pdfURL": { "type": "string" }
-          }
-        },
-        "milestones": {
-          "type": "array",
-          "description": "Milestones achieved by the scholar.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "title": { "type": "string" },
-              "date": { "type": "string", "format": "date-time" },
-              "status": { "type": "string" },
-              "remarks": { "type": "string" }
-            }
-          }
-        },
-        "assignments": {
-          "type": "array",
-          "description": "Assignments completed by the scholar.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "title": { "type": "string" },
-              "fileURL": { "type": "string" },
-              "submittedOn": { "type": "string", "format": "date-time" },
-              "status": { "type": "string" }
-            }
-          }
-        },
-        "status": {
-          "type": "object",
-          "description": "Current status and progress of the scholar.",
-          "properties": {
-            "currentStage": { "type": "string" },
-            "progress": { "type": "number" },
-            "isAwarded": { "type": "boolean" }
-          }
-        }
+        "id": { "type": "string", "description": "Unique identifier for the scholar." },
+        "trn": { "type": "string", "description": "Temporary Registration Number." },
+        "prn": { "type": "string", "description": "Permanent Registration Number." },
+        "name": { "type": "string", "description": "Full name of the scholar." },
+        "email": { "type": "string", "format": "email" },
+        "department": { "type": "string" },
+        "guideId": { "type": "string", "description": "Reference to Guide." },
+        "status": { "type": "string", "enum": ["Active", "Inactive", "Awarded", "Dropped"] },
+        "isVerified": { "type": "boolean" },
+        "joinedYear": { "type": "number" }
       },
       "required": ["id", "name", "email", "guideId"]
     },
     "Guide": {
       "title": "Guide",
       "type": "object",
-      "description": "Represents a guide in the Davangere University Thesis Tracker (DU-TTES) system.",
+      "description": "Represents a guide.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the guide."
-        },
-        "name": {
-          "type": "string",
-          "description": "Full name of the guide."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "Email address of the guide."
-        },
-        "department": {
-          "type": "string",
-          "description": "Department of the guide."
-        },
-        "designation": {
-          "type": "string",
-          "description": "Designation of the guide (e.g., Professor, Assistant Professor)."
-        },
-        "phone": {
-          "type": "string",
-          "description": "Phone number of the guide."
-        },
-        "photoURL": {
-          "type": "string",
-          "description": "URL of the guide's photo stored in Firebase Storage."
-        },
-        "scholarsCount": {
-          "type": "number",
-          "description": "Number of scholars currently guided by the guide."
-        },
-        "awardedScholarsCount": {
-          "type": "number",
-          "description": "Number of scholars who have been awarded their degree under the guide's supervision."
-        },
-        "notifications": {
-          "type": "array",
-          "description": "Notifications for the guide.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "title": { "type": "string" },
-              "message": { "type": "string" },
-              "createdAt": { "type": "string", "format": "date-time" },
-              "read": { "type": "boolean" }
-            }
-          }
-        }
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "department": { "type": "string" },
+        "designation": { "type": "string" },
+        "isVerified": { "type": "boolean" }
       },
       "required": ["id", "name", "email"]
     },
-    "Assignment": {
-      "title": "Assignment",
+    "Thesis": {
+      "title": "Thesis",
       "type": "object",
-      "description": "Represents an assignment given by a guide to a scholar.",
       "properties": {
         "id": { "type": "string" },
-        "guideId": { "type": "string" },
-        "scholarId": { "type": "string" },
         "title": { "type": "string" },
-        "description": { "type": "string" },
-        "type": { "type": "string" },
-        "assignedDate": { "type": "string", "format": "date-time" },
-        "dueDate": { "type": "string", "format": "date-time" },
-        "fileURL": { "type": "string" },
-        "scholarFileURL": { "type": "string" },
-        "scholarRemarks": { "type": "string" },
-        "guideFeedback": { "type": "string" },
-        "guideAttachment": { "type": "string" },
+        "scholarId": { "type": "string" },
+        "guideId": { "type": "string" },
+        "registrarId": { "type": "string" },
+        "vcId": { "type": "string" },
+        "department": { "type": "string" },
         "status": { "type": "string" },
-        "lastUpdated": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "guideId", "scholarId", "title", "assignedDate", "status"]
+        "submissionDate": { "type": "string", "format": "date-time" },
+        "plagiarismScore": { "type": "number" },
+        "files": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "url": { "type": "string" } } } },
+        "remarks": { "type": "array", "items": { "type": "object", "properties": { "by": { "type": "string" }, "text": { "type": "string" }, "ts": { "type": "string", "format": "date-time" } } } }
+      }
+    },
+    "Evaluation": {
+      "title": "Evaluation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "thesisId": { "type": "string" },
+        "examinerId": { "type": "string" },
+        "assignedOn": { "type": "string", "format": "date-time" },
+        "submittedOn": { "type": "string", "format": "date-time" },
+        "score": { "type": "number" },
+        "verdict": { "type": "string" },
+        "comments": { "type": "string" }
+      }
+    },
+    "ActivityLog": {
+        "title": "Activity Log",
+        "type": "object",
+        "properties": {
+            "userId": { "type": "string" },
+            "action": { "type": "string" },
+            "thesisId": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" },
+            "meta": { "type": "object" }
+        }
+    },
+    "AnalyticsCache": {
+        "title": "Analytics Cache",
+        "type": "object",
+        "properties": {
+            "totalTheses": { "type": "number" },
+            "approved": { "type": "number" },
+            "pending": { "type": "number" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        }
     }
   },
-  "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
-  },
+  "auth": { "providers": ["password", "anonymous"] },
   "firestore": {
-    "/scholars/{scholarId}": {
-      "schema": {
-        "$ref": "#/entities/Scholar"
-      },
-      "description": "Stores individual scholar data. Includes 'guideId' for authorization purposes, enabling guides to access assigned scholars' documents."
-    },
-    "/guides/{guideId}": {
-      "schema": {
-        "$ref": "#/entities/Guide"
-      },
-      "description": "Stores individual guide data."
-    },
-    "/assignments/{assignmentId}": {
-      "schema": {
-        "$ref": "#/entities/Assignment"
-      },
-      "description": "Stores assignments from guides to scholars."
-    }
+    "/scholars/{scholarId}": { "schema": { "$ref": "#/entities/Scholar" }, "description": "Stores individual scholar data." },
+    "/guides/{guideId}": { "schema": { "$ref": "#/entities/Guide" }, "description": "Stores individual guide data." },
+    "/theses/{thesisId}": { "schema": { "$ref": "#/entities/Thesis" }, "description": "Central repository for all thesis documents." },
+    "/evaluations/{evalId}": { "schema": { "$ref": "#/entities/Evaluation" }, "description": "Stores examiner evaluation reports." },
+    "/activityLogs/{logId}": { "schema": { "$ref": "#/entities/ActivityLog" }, "description": "Audit trail for all system activities." },
+    "/systemAnalytics/analyticsCache": { "schema": { "$ref": "#/entities/AnalyticsCache" }, "description": "Pre-computed analytics for performance." }
   }
 }
