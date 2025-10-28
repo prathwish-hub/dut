@@ -242,8 +242,8 @@ exports.sendWeeklyAnalyticsSummary = functions.pubsub
   });
 
 // Analytics Auto Update
-const { updateAnalyticsCache: analyticsAutoUpdate } = require("./analyticsAutoUpdate.js");
-exports.analyticsAutoUpdate = analyticsAutoUpdate;
+const { updateAnalyticsCache } = require("./analyticsAutoUpdate.js");
+exports.analyticsAutoUpdate = updateAnalyticsCache;
 
 // Database Seeder
 const { seedDatabase } = require("./seedDatabase.js");
