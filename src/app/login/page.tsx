@@ -24,6 +24,7 @@ import { users } from '@/lib/data';
 import { GraduationCap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import ClientOnly from '@/components/client-only';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [selectedRole, setSelectedRole] = useState('');
@@ -102,10 +103,16 @@ export default function LoginPage() {
               />
             </div>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex-col gap-4">
             <Button className="w-full" onClick={handleLogin}>
               Login
             </Button>
+            <div className="text-center text-sm">
+              Don&apos;t have an account?{' '}
+              <Link href="/signup" className="underline text-primary">
+                Sign up
+              </Link>
+            </div>
           </CardFooter>
         </Card>
       </div>
